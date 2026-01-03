@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#0e4d57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Ear pieces -->
+  <path d="M25 20 C 25 10, 40 10, 40 20 L 40 40 C 40 60, 60 60, 60 40 L 60 20 C 60 10, 75 10, 75 20" />
+  
+  <!-- Main tube connecting -->
+  <path d="M50 70 L 50 55" stroke="none" /> 
+  <path d="M40 40 Q 40 70 50 70 Q 60 70 60 40" fill="none" />
+  <line x1="50" y1="70" x2="50" y2="85" />
+
+  <!-- Bell/Diaphragm -->
+  <circle cx="50" cy="85" r="8" fill="#0e4d57" />
+  <circle cx="50" cy="85" r="4" fill="white" stroke="none"/>
+</svg>
