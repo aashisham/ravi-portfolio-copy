@@ -1,5 +1,6 @@
 import { Card } from '../components/ui/Card';
 import { Award, BookOpen, Users, Heart } from 'lucide-react';
+import raviConferenceFull from '../assets/ravi_conference_full.jpg';
 
 export default function About() {
   const experiences = [
@@ -70,8 +71,8 @@ export default function About() {
                 </div>
                  <div className="order-1 md:order-2">
                     <img 
-                        src="https://scontent.fktm19-1.fna.fbcdn.net/v/t39.30808-6/493212967_1262753535859989_3154711869275078122_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=106&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=WEjAIncE8wEQ7kNvwEgkeFf&_nc_oc=AdnlZn9wDgzjushAdugALON-HiWCExx76a_0dvIZBpJ1QGhVkoxlLJkOeBN4vLriOr8&_nc_zt=23&_nc_ht=scontent.fktm19-1.fna&_nc_gid=Yo7AMzsmBNweb8sr_Ore-w&oh=00_AfqI-F_PmxTe_vF_GHgh5jCwyqbkJvlu6krJx4QmXW_Qxw&oe=695E9246" 
-                        alt="Doctor talking on conference" 
+                        src={raviConferenceFull}
+                        alt="Dr. Ravi Timasina Conference" 
                         className="rounded-2xl shadow-lg w-full object-cover h-[500px]"
                     />
                 </div>

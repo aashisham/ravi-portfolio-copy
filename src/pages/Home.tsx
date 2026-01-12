@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BrainCog, Unlink, Flower, Calendar } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import hospitalBg from '../assets/hospital_bg.avif';
+import raviPortrait from '../assets/ravi_potrait.jpg';
+import raviConference from '../assets/ravi_conference.jpg';
 
 export default function Home() {
   return (
     <>
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-primary-dark via-primary to-primary-light text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1666214280557-f1b5022eb634?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center mix-blend-overlay opacity-10"></div>
+        <div className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-10" style={{ backgroundImage: `url(${hospitalBg})` }}></div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
             <div className="lg:w-1/2 space-y-8 animate-in slide-in-from-left duration-700">
@@ -38,7 +41,7 @@ export default function Home() {
                 {/* Placeholder for Doctor's Photo */}
                 <div className="aspect-[4/5] bg-gray-200 relative group overflow-hidden">
                     <img 
-                        src="https://scontent.fktm1-1.fna.fbcdn.net/v/t39.30808-6/469682448_1137719914541913_5367729520202679423_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=0qKKR1zOIvsQ7kNvwGNFr7F&_nc_oc=AdmTN6NQjWF-8Ch_nf_iriNineV2wF1jIbSOsfUtPooHfXoV7YElLlIdLh1jPs8SyS8&_nc_zt=23&_nc_ht=scontent.fktm1-1.fna&_nc_gid=BXqr_1ofKCER7qd06_7QLw&oh=00_AfrbdBFEK6GYMm5sTLO83eiL0Z0VdiWRmWU0CoE8Vg-02g&oe=695EAB0F" 
+                        src={raviPortrait}
                         alt="Dr. Ravi Raj Timasina" 
                         className="object-cover w-full h-full transform transition-transform duration-500 group-hover:scale-105"
                     />
@@ -113,7 +116,7 @@ export default function Home() {
             <div className="md:w-1/2">
                 <div className="relative">
                     <img 
-                        src="https://scontent.fktm1-1.fna.fbcdn.net/v/t39.30808-6/585593133_1443706647764676_742234987468043672_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=127cfc&_nc_ohc=UkCUuFnu0UUQ7kNvwF1v5Up&_nc_oc=AdkjO2GETeSVOOOUuj7YDUCA1420dFGjvYSzv_qdPVWW4It18-RIe76HJ34u5kso-EQ&_nc_zt=23&_nc_ht=scontent.fktm1-1.fna&_nc_gid=oX2OpKaWmGFiknrY4yMd0w&oh=00_AfqO2nllGDu9tPwR0MRH85cnjRZ4FYBBlBV0H9NOSTxE_w&oe=695E7D63" 
+                        src={raviConference}
                         alt="Consultation Session" 
                         className="rounded-2xl shadow-xl w-full object-cover h-96"
                     />
