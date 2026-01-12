@@ -8,16 +8,17 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#0e4d57', // Deep Teal
-          light: '#1a6b78',
-          dark: '#08363d',
+          DEFAULT: '#887BB0', // Lavender
+          light: '#A89CC8',
+          dark: '#6A5F8A',
         },
         secondary: {
-          DEFAULT: '#94d2bd', // Sage Green/Mint
-          light: '#bce4d6',
-          dark: '#6fb09a',
+          DEFAULT: '#F4D35E', // Warm Gold
+          light: '#F7DE82',
+          dark: '#CFB148',
         },
-        surface: '#f9fafb', // Light off-white
+        'deep-purple': '#4A4063', // Text/Headings
+        surface: '#F9F8FC', // Lavender-tinted off-white
       },
       fontFamily: {
         sans: ['Poppins', 'Inter', 'sans-serif'],
