@@ -36,10 +36,10 @@ export default function Research() {
   return (
     <div className="bg-surface min-h-screen pb-20">
       {/* Header */}
-      <section className="bg-primary text-white py-16">
+      <section className="bg-cta text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-sans mb-4">Research & Articles</h1>
-          <p className="text-xl text-primary-light max-w-2xl mx-auto font-serif">
+          <h1 className="text-4xl font-bold font-sans mb-4 text-white">Research & Articles</h1>
+          <p className="text-xl text-white/80 max-w-2xl mx-auto font-serif">
             Contributing to mental health awareness through evidence-based research and public writing.
           </p>
         </div>

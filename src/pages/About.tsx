@@ -29,43 +29,46 @@ export default function About() {
   return (
     <div className="bg-surface min-h-screen">
       {/* Header */}
-      <section className="bg-primary text-white py-20">
+      <section className="bg-cta text-white py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-sans mb-4">About Me</h1>
-          <p className="text-xl text-primary-light max-w-2xl mx-auto font-serif">
+          <h1 className="text-4xl md:text-5xl font-bold font-sans mb-4 text-white">About Me</h1>
+          <p className="text-xl text-white/80 max-w-2xl mx-auto font-serif">
             A journey dedicated to understanding the human mind and healing hearts.
           </p>
         </div>
       </section>
 
       {/* Philosophy Section */}
-      <section className="py-16 md:py-24">
+      <section className="py-16 md:py-24 bg-secondary">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <div className="order-2 md:order-1 space-y-6">
                     <h2 className="text-3xl font-bold text-gray-900">My Philosophy</h2>
                     <p className="text-gray-600 leading-relaxed text-lg">
-                        I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold text-primary">patient-centered and compassionate</span>.
+                        I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold">patient-centered and compassionate</span>.
                     </p>
+                    {/* <p className="text-gray-600 leading-relaxed text-lg">
+                        I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold text-primary">patient-centered and compassionate</span>.
+                    </p> */}
                     <p className="text-gray-600 leading-relaxed">
                         Every individual’s journey is unique. I combine evidence-based psychiatric treatments with lifestyle modifications, psychotherapy, and mindfulness practices to ensure comprehensive care. I strive to create a safe, non-judgmental space where you feel heard and understood.
                     </p>
                     <div className="grid grid-cols-2 gap-4 pt-4">
                         <div className="flex items-center space-x-2">
-                             <Heart className="text-secondary" />
-                             <span className="font-medium text-gray-700">Empathy First</span>
+                             <Heart className="text-cta" />
+                             <span className="font-medium text-text-main">Empathy First</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <BookOpen className="text-secondary" />
-                             <span className="font-medium text-gray-700">Evidence Based</span>
+                             <BookOpen className="text-cta" />
+                             <span className="font-medium text-text-main">Evidence Based</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Users className="text-secondary" />
-                             <span className="font-medium text-gray-700">Patient-Centered</span>
+                             <Users className="text-cta" />
+                             <span className="font-medium text-text-main">Patient-Centered</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Award className="text-secondary" />
-                             <span className="font-medium text-gray-700">Privacy Assured</span>
+                             <Award className="text-cta" />
+                             <span className="font-medium text-text-main">Privacy Assured</span>
                         </div>
                     </div>
                 </div>
@@ -117,7 +120,7 @@ export default function About() {
       </section>
 
        {/* Beyond the Clinic */}
-       <section className="py-16 bg-secondary/10">
+       <section className="py-16 bg-accent-rose">
            <div className="container mx-auto px-4 text-center max-w-4xl">
                <h2 className="text-3xl font-bold text-gray-900 mb-6">Beyond the Clinic</h2>
                <p className="text-lg text-gray-700 leading-relaxed mb-8">

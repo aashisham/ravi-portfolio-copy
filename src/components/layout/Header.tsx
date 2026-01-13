@@ -1,11 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '../ui/Button';
+import clsx from 'clsx';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navLinks = [
     { name: 'Home', path: '/' },
@@ -17,40 +27,55 @@ export function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md z-50 border-b border-gray-100">
+    <header 
+      className={clsx(
+        'fixed w-full z-50 transition-all duration-300',
+        isScrolled ? 'bg-primary/95 backdrop-blur-sm shadow-md py-2' : 'bg-primary py-4'
+      )}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex justify-between items-center">
           {/* Logo */}
-          <Link to="/" className="flex flex-col">
-            <span className="font-sans font-bold text-xl text-primary tracking-tight">
-              Dr. Ravi Raj Timasina
-            </span>
-            <span className="text-xs uppercase tracking-wide text-gray-500 font-medium">
-              Consultant Psychiatrist
-            </span>
+          <Link to="/" className="flex items-center space-x-2 group">
+             <div className="bg-white p-2 rounded-full shadow-sm group-hover:scale-110 transition-transform duration-300">
+                <img src="/favicon.svg" alt="Logo" className="w-6 h-6" />
+             </div>
+             <div>
+                <span className="text-xl md:text-2xl font-bold text-text-main tracking-tight block leading-none">
+                  Dr. Ravi Raj Timasina
+                </span>
+                <span className="text-xs text-text-main/80 uppercase tracking-widest hidden sm:block">
+                  Consultant Psychiatrist
+                </span>
+             </div>
           </Link>
 
-          {/* Desktop Nav */}
+          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  location.pathname === link.path ? 'text-primary' : 'text-gray-600'
-                }`}
+              <Link 
+                key={link.name} 
+                to={link.path} 
+                className={clsx(
+                  "text-text-main font-medium hover:text-cta transition-colors relative group",
+                  location.pathname === link.path ? 'text-cta' : 'text-text-main'
+                )}
               >
                 {link.name}
+                <span className={clsx(
+                  "absolute -bottom-1 left-0 w-0 h-0.5 bg-cta transition-all group-hover:w-full",
+                  location.pathname === link.path ? 'w-full' : 'w-0'
+                )}></span>
               </Link>
             ))}
             <Link to="/contact">
-              <Button>Book Appointment</Button>
+              <Button variant="primary" className="shadow-lg">Book Appointment</Button>
             </Link>
           </nav>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-gray-600 hover:text-primary transition-colors"
+            className="md:hidden p-2 text-text-main hover:text-cta transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}

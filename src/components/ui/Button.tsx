@@ -13,17 +13,19 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', fullWidth, ...props }, ref) => {
+    const variants = {
+      primary: 'bg-cta text-white hover:bg-cta-hover border border-transparent shadow-sm',
+      outline: 'bg-transparent border-2 border-cta text-cta hover:bg-cta/10',
+      ghost: 'bg-transparent text-cta hover:bg-cta/10',
+    };
+
     return (
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none font-sans",
-          {
-            'bg-primary text-white hover:bg-primary-light': variant === 'primary',
-            'border-2 border-primary text-primary hover:bg-primary/5': variant === 'outline',
-            'hover:bg-gray-100 text-gray-700': variant === 'ghost',
-            'w-full': fullWidth,
-          },
+          'inline-flex items-center justify-center rounded-[10px] px-[22px] py-[12px] font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-cta focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none',
+          variants[variant],
+          fullWidth && 'w-full',
           className
         )}
         {...props}

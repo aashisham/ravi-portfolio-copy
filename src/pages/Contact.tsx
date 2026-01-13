@@ -27,10 +27,10 @@ export default function Contact() {
 
   return (
     <div className="bg-surface min-h-screen">
-       <section className="bg-primary text-white py-16">
+       <section className="bg-cta text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-sans mb-4">Contact & Appointments</h1>
-          <p className="text-xl text-primary-light max-w-2xl mx-auto font-serif">
+          <h1 className="text-4xl font-bold font-sans mb-4 text-white">Contact & Appointments</h1>
+          <p className="text-xl text-white/80 max-w-2xl mx-auto font-serif">
             Reach out to schedule a consultation or ask any questions.
           </p>
         </div>
