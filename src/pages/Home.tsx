@@ -1,6 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BrainCog, Unlink, Flower, Calendar } from 'lucide-react';
+import { ArrowRight, BrainCog, Unlink, Flower } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import hospitalBg from '../assets/hospital_bg.avif';
@@ -24,13 +23,13 @@ export default function Home() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <Link to="/contact">
-                  <Button variant="primary" className="bg-secondary text-primary-dark hover:bg-secondary-light border-transparent w-full sm:w-auto">
-                    Book Appointment
+                  <Button variant="primary" className="bg-primary hover:bg-primary-dark text-white border-transparent w-full sm:w-auto">
+                    Get in Touch
                   </Button>
                 </Link>
                 <Link to="/assessment">
-                  <Button variant="outline" className="border-cta text-cta hover:bg-cta/10 w-full sm:w-auto">
-                    Take Wellness Check-in
+                  <Button variant="outline" className="border-secondary text-secondary hover:bg-secondary/10 w-full sm:w-auto">
+                    Book Consultation
                   </Button>
                 </Link>
               </div>
@@ -67,41 +66,41 @@ export default function Home() {
             </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card hoverEffect className="p-8 border-t-4 border-t-primary">
-              <div className="w-14 h-14 bg-cta/10 rounded-full flex items-center justify-center mb-6 text-cta">
+            <Card hoverEffect className="p-8 bg-service-aqua border-none">
+              <div className="w-14 h-14 bg-white/50 rounded-full flex items-center justify-center mb-6 text-primary-dark">
                 <BrainCog size={32} />
               </div>
-              <h3 className="text-xl font-bold text-text-main mb-3">ADHD & Child Psychiatry</h3>
-              <p className="text-text-muted leading-relaxed mb-6">
+              <h3 className="text-xl font-bold text-text-main mb-3">Therapy & Counseling</h3>
+              <p className="text-text-main/80 leading-relaxed mb-6">
                 Comprehensive assessment and care for children and adolescents dealing with behavioral and developmental challenges.
               </p>
-              <Link to="/services" className="inline-flex items-center text-cta font-medium hover:underline">
+              <Link to="/services" className="inline-flex items-center text-primary-dark font-medium hover:underline">
                 Learn more <ArrowRight size={16} className="ml-2" />
               </Link>
             </Card>
 
-            <Card hoverEffect className="p-8 border-t-4 border-t-accent-rose">
-              <div className="w-14 h-14 bg-accent-rose/20 rounded-full flex items-center justify-center mb-6 text-cta">
+            <Card hoverEffect className="p-8 bg-service-mint border-none">
+              <div className="w-14 h-14 bg-white/50 rounded-full flex items-center justify-center mb-6 text-primary-dark">
                 <Unlink size={32} />
               </div>
-              <h3 className="text-xl font-bold text-text-main mb-3">De-addiction Services</h3>
-              <p className="text-text-muted leading-relaxed mb-6">
+              <h3 className="text-xl font-bold text-text-main mb-3">Medication Management</h3>
+              <p className="text-text-main/80 leading-relaxed mb-6">
                 Evidence-based programs for recovery and relapse prevention. Supporting you on the path to a healthier life.
               </p>
-              <Link to="/services" className="inline-flex items-center text-cta font-medium hover:underline">
+              <Link to="/services" className="inline-flex items-center text-primary-dark font-medium hover:underline">
                 Learn more <ArrowRight size={16} className="ml-2" />
               </Link>
             </Card>
 
-            <Card hoverEffect className="p-8 border-t-4 border-t-accent-lavender">
-              <div className="w-14 h-14 bg-accent-lavender/30 rounded-full flex items-center justify-center mb-6 text-cta">
+            <Card hoverEffect className="p-8 bg-service-lavender border-none">
+              <div className="w-14 h-14 bg-white/50 rounded-full flex items-center justify-center mb-6 text-primary-dark">
                 <Flower size={32} />
               </div>
-              <h3 className="text-xl font-bold text-text-main mb-3">Mental Wellness & Counselling</h3>
-              <p className="text-text-muted leading-relaxed mb-6">
+              <h3 className="text-xl font-bold text-text-main mb-3">Mindfulness & Wellbeing</h3>
+              <p className="text-text-main/80 leading-relaxed mb-6">
                 Individual counselling, corporate sessions, and stress management workshops to foster mental resilience.
               </p>
-              <Link to="/services" className="inline-flex items-center text-cta font-medium hover:underline">
+              <Link to="/services" className="inline-flex items-center text-primary-dark font-medium hover:underline">
                 Learn more <ArrowRight size={16} className="ml-2" />
               </Link>
             </Card>
@@ -110,7 +109,7 @@ export default function Home() {
       </section>
 
       {/* About Snippet */}
-      <section className="py-20 bg-accent-lavender">
+      <section className="py-20 bg-warm-rose">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="md:w-1/2">

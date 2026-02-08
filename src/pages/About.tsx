@@ -27,23 +27,23 @@ export default function About() {
   ];
 
   return (
-    <div className="bg-surface min-h-screen">
+    <div className="bg-neutral-bg min-h-screen">
       {/* Header */}
-      <section className="bg-cta text-white py-20">
+      <section className="bg-secondary text-text-main py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-sans mb-4 text-white">About Me</h1>
-          <p className="text-xl text-white/80 max-w-2xl mx-auto font-serif">
+          <h1 className="text-4xl md:text-5xl font-bold font-sans mb-4 text-text-main">About Me</h1>
+          <p className="text-xl text-text-main/80 max-w-2xl mx-auto font-serif">
             A journey dedicated to understanding the human mind and healing hearts.
           </p>
         </div>
       </section>
 
       {/* Philosophy Section */}
-      <section className="py-16 md:py-24 bg-secondary">
+      <section className="py-16 md:py-24 bg-service-mint">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <div className="order-2 md:order-1 space-y-6">
-                    <h2 className="text-3xl font-bold text-gray-900">My Philosophy</h2>
+                    <h2 className="text-3xl font-bold text-text-main">My Philosophy</h2>
                     <p className="text-gray-600 leading-relaxed text-lg">
                         I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold">patient-centered and compassionate</span>.
                     </p>
@@ -55,19 +55,19 @@ export default function About() {
                     </p>
                     <div className="grid grid-cols-2 gap-4 pt-4">
                         <div className="flex items-center space-x-2">
-                             <Heart className="text-cta" />
+                             <Heart className="text-primary-dark" />
                              <span className="font-medium text-text-main">Empathy First</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <BookOpen className="text-cta" />
+                             <BookOpen className="text-primary-dark" />
                              <span className="font-medium text-text-main">Evidence Based</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Users className="text-cta" />
+                             <Users className="text-primary-dark" />
                              <span className="font-medium text-text-main">Patient-Centered</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Award className="text-cta" />
+                             <Award className="text-primary-dark" />
                              <span className="font-medium text-text-main">Privacy Assured</span>
                         </div>
                     </div>
@@ -120,24 +120,24 @@ export default function About() {
       </section>
 
        {/* Beyond the Clinic */}
-       <section className="py-16 bg-accent-rose">
+       <section className="py-16 bg-warm-rose">
            <div className="container mx-auto px-4 text-center max-w-4xl">
-               <h2 className="text-3xl font-bold text-gray-900 mb-6">Beyond the Clinic</h2>
-               <p className="text-lg text-gray-700 leading-relaxed mb-8">
+               <h2 className="text-3xl font-bold text-text-main mb-6">Beyond the Clinic</h2>
+               <p className="text-lg text-text-main leading-relaxed mb-8">
                    Healing doesn't just happen within four walls. I am actively involved in community mental health awareness, schools workshops, and corporate wellness programs to build a more resilient society.
                </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Card className="p-6 text-center bg-white">
+                    <Card className="p-6 text-center bg-white shadow-sm">
                         <div className="font-bold text-primary mb-2">School Programs</div>
-                        <p className="text-sm text-gray-600">Educating students on stress and emotional regulation.</p>
+                        <p className="text-sm text-text-muted">Educating students on stress and emotional regulation.</p>
                     </Card>
-                     <Card className="p-6 text-center bg-white">
+                     <Card className="p-6 text-center bg-white shadow-sm">
                         <div className="font-bold text-primary mb-2">Corporate Workshops</div>
-                        <p className="text-sm text-gray-600">Managing workplace stress and burnout.</p>
+                        <p className="text-sm text-text-muted">Managing workplace stress and burnout.</p>
                     </Card>
-                     <Card className="p-6 text-center bg-white">
+                     <Card className="p-6 text-center bg-white shadow-sm">
                         <div className="font-bold text-primary mb-2">Public Talks</div>
-                        <p className="text-sm text-gray-600">Destigmatizing mental illness in Nepal.</p>
+                        <p className="text-sm text-text-muted">Destigmatizing mental illness in Nepal.</p>
                     </Card>
                 </div>
            </div>

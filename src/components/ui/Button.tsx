@@ -7,16 +7,17 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   fullWidth?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', fullWidth, ...props }, ref) => {
     const variants = {
-      primary: 'bg-cta text-white hover:bg-cta-hover border border-transparent shadow-sm',
-      outline: 'bg-transparent border-2 border-cta text-cta hover:bg-cta/10',
-      ghost: 'bg-transparent text-cta hover:bg-cta/10',
+      primary: 'bg-primary text-white hover:bg-primary-dark border-transparent shadow-sm',
+      secondary: 'bg-secondary text-white hover:bg-secondary-dark border-transparent shadow-sm',
+      outline: 'bg-transparent border-2 border-primary text-primary hover:bg-primary/10',
+      ghost: 'bg-transparent text-primary hover:bg-primary/10',
     };
 
     return (
