@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useLayoutEffect } from 'react';
+import React, { useEffect } from 'react'; // v3.1 update
 import { Layout } from './components/layout/Layout';
 import Home from './pages/Home';
 import About from './pages/About';
