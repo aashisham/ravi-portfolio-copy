@@ -32,7 +32,6 @@ export default function WellnessCheck() {
       ...prev,
       scores: { ...prev.scores, [question]: score },
     }));
-    // Auto advance after short delay for better UX
     setTimeout(() => {
         handleNext();
     }, 300);
@@ -56,18 +55,18 @@ export default function WellnessCheck() {
   ];
 
   return (
-    <div className="bg-surface min-h-screen py-20">
+    <div className="bg-cream min-h-screen py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Progress Bar */}
           <div className="mb-8">
              <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
                 <div 
-                    className="h-full bg-primary transition-all duration-500 ease-out"
+                    className="h-full bg-accent transition-all duration-500 ease-out"
                     style={{ width: `${(state.step / 3) * 100}%` }}
                 ></div>
              </div>
-             <p className="text-right text-sm text-gray-500 mt-2">Step {state.step} of 3</p>
+             <p className="text-right text-xs text-text-light mt-2 font-sans">Step {state.step} of 3</p>
           </div>
 
           <Card className="p-8 md:p-12 min-h-[400px] flex flex-col justify-center relative overflow-hidden">
@@ -75,18 +74,18 @@ export default function WellnessCheck() {
             {/* Step 0: Intro */}
             {state.step === 0 && (
               <div className="text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
+                <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6 text-accent">
                   <ClipboardCheck size={40} />
                 </div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-4">GAD-2 Anxiety Screening</h1>
-                <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                <h1 className="text-3xl font-serif font-bold text-text-heading mb-4">GAD-2 Anxiety Screening</h1>
+                <p className="text-base text-text-body mb-8 leading-relaxed font-sans">
                   This quick 2-question screening tool can help you identify if you might be experiencing symptoms of anxiety. 
                   <br/><br/>
-                  <span className="text-sm italic text-gray-500 bg-gray-50 px-4 py-2 rounded-lg border border-gray-100 inline-block">
+                  <span className="text-sm italic text-text-light bg-cream px-4 py-2 rounded-lg border border-gray-100 inline-block font-sans">
                     Disclaimer: This is for informational purposes only and is not a medical diagnosis.
                   </span>
                 </p>
-                <Button onClick={handleNext} className="text-lg px-8 py-3">
+                <Button onClick={handleNext} className="text-base px-8 py-3">
                   Start Check-in <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </div>
@@ -95,8 +94,8 @@ export default function WellnessCheck() {
             {/* Step 1: Question 1 */}
             {state.step === 1 && (
               <div className="animate-in fade-in slide-in-from-right-8 duration-500">
-                <span className="text-secondary-dark font-bold uppercase tracking-wider text-sm">Question 1 of 2</span>
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-2 mb-8">
+                <span className="text-sage-dark font-sans font-bold uppercase tracking-wider text-xs">Question 1 of 2</span>
+                <h2 className="text-xl md:text-2xl font-serif font-bold text-text-heading mt-2 mb-8">
                   Over the last 2 weeks, how often have you been bothered by feeling nervous, anxious, or on edge?
                 </h2>
                 <div className="space-y-3">
@@ -105,22 +104,22 @@ export default function WellnessCheck() {
                       key={opt.score}
                       onClick={() => handleSelect('q1', opt.score)}
                       className={clsx(
-                        "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center group hover:border-primary hover:bg-primary/5",
-                        state.scores.q1 === opt.score ? "border-primary bg-primary/5" : "border-gray-100 bg-white"
+                        "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center group hover:border-accent hover:bg-accent/5",
+                        state.scores.q1 === opt.score ? "border-accent bg-accent/5" : "border-gray-100 bg-white"
                       )}
                     >
                       <div className={clsx(
-                          "w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center",
-                           state.scores.q1 === opt.score ? "border-primary bg-primary" : "border-gray-300 group-hover:border-primary"
+                          "w-5 h-5 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0",
+                           state.scores.q1 === opt.score ? "border-accent bg-accent" : "border-gray-300 group-hover:border-accent"
                       )}>
-                          {state.scores.q1 === opt.score && <div className="w-2.5 h-2.5 bg-white rounded-full" />}
+                          {state.scores.q1 === opt.score && <div className="w-2 h-2 bg-white rounded-full" />}
                       </div>
-                      <span className="text-lg font-medium text-gray-700">{opt.label}</span>
+                      <span className="text-sm font-sans font-medium text-text-body">{opt.label}</span>
                     </button>
                   ))}
                 </div>
                 <div className="mt-8 flex justify-start">
-                    <button onClick={handleBack} className="text-gray-400 hover:text-gray-600 flex items-center">
+                    <button onClick={handleBack} className="text-text-light hover:text-accent flex items-center text-sm font-sans transition-colors">
                         <ArrowLeft className="mr-2 w-4 h-4" /> Back
                     </button>
                 </div>
@@ -130,8 +129,8 @@ export default function WellnessCheck() {
             {/* Step 2: Question 2 */}
             {state.step === 2 && (
                <div className="animate-in fade-in slide-in-from-right-8 duration-500">
-                <span className="text-secondary-dark font-bold uppercase tracking-wider text-sm">Question 2 of 2</span>
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-2 mb-8">
+                <span className="text-sage-dark font-sans font-bold uppercase tracking-wider text-xs">Question 2 of 2</span>
+                <h2 className="text-xl md:text-2xl font-serif font-bold text-text-heading mt-2 mb-8">
                   Over the last 2 weeks, how often have you been bothered by not being able to stop or control worrying?
                 </h2>
                 <div className="space-y-3">
@@ -140,22 +139,22 @@ export default function WellnessCheck() {
                       key={opt.score}
                       onClick={() => handleSelect('q2', opt.score)}
                        className={clsx(
-                        "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center group hover:border-primary hover:bg-primary/5",
-                        state.scores.q2 === opt.score ? "border-primary bg-primary/5" : "border-gray-100 bg-white"
+                        "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center group hover:border-accent hover:bg-accent/5",
+                        state.scores.q2 === opt.score ? "border-accent bg-accent/5" : "border-gray-100 bg-white"
                       )}
                     >
                        <div className={clsx(
-                          "w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center",
-                           state.scores.q2 === opt.score ? "border-primary bg-primary" : "border-gray-300 group-hover:border-primary"
+                          "w-5 h-5 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0",
+                           state.scores.q2 === opt.score ? "border-accent bg-accent" : "border-gray-300 group-hover:border-accent"
                       )}>
-                          {state.scores.q2 === opt.score && <div className="w-2.5 h-2.5 bg-white rounded-full" />}
+                          {state.scores.q2 === opt.score && <div className="w-2 h-2 bg-white rounded-full" />}
                       </div>
-                      <span className="text-lg font-medium text-gray-700">{opt.label}</span>
+                      <span className="text-sm font-sans font-medium text-text-body">{opt.label}</span>
                     </button>
                   ))}
                 </div>
                 <div className="mt-8 flex justify-start">
-                    <button onClick={handleBack} className="text-gray-400 hover:text-gray-600 flex items-center">
+                    <button onClick={handleBack} className="text-text-light hover:text-accent flex items-center text-sm font-sans transition-colors">
                         <ArrowLeft className="mr-2 w-4 h-4" /> Back
                     </button>
                 </div>
@@ -170,13 +169,13 @@ export default function WellnessCheck() {
                         <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6 text-amber-600">
                              <AlertCircle size={40} />
                         </div>
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">You may be experiencing anxiety.</h2>
-                        <p className="text-gray-600 text-lg mb-8 leading-relaxed">
-                            Your total score is <span className="font-bold text-primary">{totalScore}/6</span>. <br/>
+                        <h2 className="text-2xl font-serif font-bold text-text-heading mb-4">You may be experiencing anxiety.</h2>
+                        <p className="text-text-body text-base mb-8 leading-relaxed font-sans">
+                            Your total score is <span className="font-bold text-accent">{totalScore}/6</span>. <br/>
                             Scores of 3 or higher suggest probable anxiety. It might be helpful to speak with a professional for a proper assessment.
                         </p>
-                        <div className="bg-surface p-6 rounded-xl border border-gray-200 mb-8">
-                            <p className="font-medium text-gray-800 mb-2">Recommended Next Step:</p>
+                        <div className="bg-cream p-6 rounded-xl border border-gray-200 mb-8">
+                            <p className="font-sans font-medium text-text-heading text-sm mb-3">Recommended Next Step:</p>
                              <Link to="/contact">
                                 <Button className="w-full sm:w-auto">Book Consultation with Dr. Ravi</Button>
                              </Link>
@@ -184,16 +183,16 @@ export default function WellnessCheck() {
                      </>
                  ) : (
                      <>
-                        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600">
+                        <div className="w-20 h-20 bg-svc-green rounded-full flex items-center justify-center mx-auto mb-6 text-[#5A8A5E]">
                              <CheckCircle2 size={40} />
                         </div>
-                        <h2 className="text-3xl font-bold text-gray-900 mb-4">Low risk of anxiety.</h2>
-                        <p className="text-gray-600 text-lg mb-8 leading-relaxed">
-                             Your total score is <span className="font-bold text-primary">{totalScore}/6</span>. <br/>
+                        <h2 className="text-2xl font-serif font-bold text-text-heading mb-4">Low risk of anxiety.</h2>
+                        <p className="text-text-body text-base mb-8 leading-relaxed font-sans">
+                             Your total score is <span className="font-bold text-accent">{totalScore}/6</span>. <br/>
                              Your answers suggest you are currently coping well. Keep prioritizing self-care and stress management.
                         </p>
-                        <div className="bg-surface p-6 rounded-xl border border-gray-200 mb-8">
-                             <p className="font-medium text-gray-800 mb-4">Looking for tips?</p>
+                        <div className="bg-cream p-6 rounded-xl border border-gray-200 mb-8">
+                             <p className="font-sans font-medium text-text-heading text-sm mb-3">Looking for tips?</p>
                              <Link to="/services">
                                 <Button variant="outline" className="w-full sm:w-auto">Explore Wellness Services</Button>
                              </Link>
@@ -203,7 +202,7 @@ export default function WellnessCheck() {
                  
                  <button 
                     onClick={resetQuiz}
-                    className="flex items-center mx-auto text-gray-400 hover:text-primary transition-colors text-sm"
+                    className="flex items-center mx-auto text-text-light hover:text-accent transition-colors text-sm font-sans"
                  >
                      <RefreshCw className="w-4 h-4 mr-2" /> Retake Screening
                  </button>

@@ -30,52 +30,58 @@ export function Header() {
     <header 
       className={clsx(
         'fixed w-full z-50 transition-all duration-300',
-        isScrolled ? 'bg-primary/95 backdrop-blur-sm shadow-md py-2' : 'bg-primary py-4'
+        isScrolled 
+          ? 'bg-white/95 backdrop-blur-sm shadow-soft py-2' 
+          : 'bg-white/80 backdrop-blur-sm py-4'
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2 group">
-             <div className="bg-white p-2 rounded-full shadow-sm group-hover:scale-110 transition-transform duration-300">
-                <img src="/favicon.svg" alt="Logo" className="w-6 h-6" />
+             <div className="bg-accent/10 p-2 rounded-full group-hover:bg-accent/20 transition-colors duration-300">
+                <img src="/favicon.svg" alt="Logo" className="w-5 h-5" />
              </div>
              <div>
-                <span className="text-xl md:text-2xl font-bold text-text-main tracking-tight block leading-none">
+                <span className="text-lg md:text-xl font-serif font-semibold text-text-heading tracking-tight block leading-none">
                   Dr. Ravi Raj Timasina
                 </span>
-                <span className="text-xs text-text-main/80 uppercase tracking-widest hidden sm:block">
+                <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-sans">
                   Consultant Psychiatrist
                 </span>
              </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden lg:flex items-center space-x-8">
             {navLinks.map((link) => (
               <Link 
                 key={link.name} 
                 to={link.path} 
                 className={clsx(
-                  "text-text-main font-medium hover:text-cta transition-colors relative group",
-                  location.pathname === link.path ? 'text-cta' : 'text-text-main'
+                  "text-sm font-sans font-medium transition-colors relative group",
+                  location.pathname === link.path 
+                    ? 'text-accent' 
+                    : 'text-text-body hover:text-accent'
                 )}
               >
                 {link.name}
                 <span className={clsx(
-                  "absolute -bottom-1 left-0 w-0 h-0.5 bg-cta transition-all group-hover:w-full",
-                  location.pathname === link.path ? 'w-full' : 'w-0'
+                  "absolute -bottom-1 left-0 h-0.5 bg-accent transition-all duration-300",
+                  location.pathname === link.path ? 'w-full' : 'w-0 group-hover:w-full'
                 )}></span>
               </Link>
             ))}
             <Link to="/contact">
-              <Button variant="primary" className="shadow-lg">Book Appointment</Button>
+              <Button variant="outline" className="text-sm px-5 py-2">
+                Book a Consultation
+              </Button>
             </Link>
           </nav>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-text-main hover:text-cta transition-colors"
+            className="lg:hidden p-2 text-text-heading hover:text-accent transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -85,22 +91,25 @@ export function Header() {
 
       {/* Mobile Nav */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-gray-100 absolute w-full left-0 animate-in slide-in-from-top-4 fade-in duration-200">
-          <div className="container mx-auto px-4 py-4 flex flex-col space-y-4">
+        <div className="lg:hidden bg-white border-b border-gray-100 absolute w-full left-0 shadow-card animate-in slide-in-from-top-4 fade-in duration-200">
+          <div className="container mx-auto px-4 py-4 flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`text-base font-medium py-2 transition-colors ${
-                  location.pathname === link.path ? 'text-primary' : 'text-gray-600'
-                }`}
+                className={clsx(
+                  "text-sm font-sans font-medium py-2 transition-colors",
+                  location.pathname === link.path ? 'text-accent' : 'text-text-body'
+                )}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.name}
               </Link>
             ))}
             <Link to="/contact" onClick={() => setIsMenuOpen(false)}>
-              <Button fullWidth>Book Appointment</Button>
+              <Button fullWidth variant="outline" className="text-sm">
+                Book a Consultation
+              </Button>
             </Link>
           </div>
         </div>

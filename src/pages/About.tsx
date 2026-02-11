@@ -27,48 +27,49 @@ export default function About() {
   ];
 
   return (
-    <div className="bg-neutral-bg min-h-screen">
-      {/* Header */}
-      <section className="bg-secondary text-text-main py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-sans mb-4 text-text-main">About Me</h1>
-          <p className="text-xl text-text-main/80 max-w-2xl mx-auto font-serif">
+    <div className="bg-cream min-h-screen">
+      {/* Header — watercolor wash */}
+      <section className="relative overflow-hidden py-20">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-0 w-[500px] h-[400px] bg-gradient-to-br from-sage/20 via-svc-blue/20 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-[400px] h-[300px] bg-gradient-to-tl from-svc-green/20 via-svc-pink/15 to-transparent rounded-full blur-3xl"></div>
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-text-heading mb-4">About Me</h1>
+          <p className="text-lg text-text-body max-w-2xl mx-auto font-sans">
             A journey dedicated to understanding the human mind and healing hearts.
           </p>
         </div>
       </section>
 
       {/* Philosophy Section */}
-      <section className="py-16 md:py-24 bg-service-mint">
+      <section className="py-16 md:py-24 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <div className="order-2 md:order-1 space-y-6">
-                    <h2 className="text-3xl font-bold text-text-main">My Philosophy</h2>
-                    <p className="text-gray-600 leading-relaxed text-lg">
+                    <h2 className="text-3xl font-serif font-bold text-text-heading">My Philosophy</h2>
+                    <p className="text-text-body leading-relaxed text-base font-sans">
                         I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold">patient-centered and compassionate</span>.
                     </p>
-                    {/* <p className="text-gray-600 leading-relaxed text-lg">
-                        I believe that mental health is not just the absence of mental illness, but the presence of well-being. My approach is <span className="font-semibold text-primary">patient-centered and compassionate</span>.
-                    </p> */}
-                    <p className="text-gray-600 leading-relaxed">
-                        Every individual’s journey is unique. I combine evidence-based psychiatric treatments with lifestyle modifications, psychotherapy, and mindfulness practices to ensure comprehensive care. I strive to create a safe, non-judgmental space where you feel heard and understood.
+                    <p className="text-text-body leading-relaxed font-sans">
+                        Every individual's journey is unique. I combine evidence-based psychiatric treatments with lifestyle modifications, psychotherapy, and mindfulness practices to ensure comprehensive care. I strive to create a safe, non-judgmental space where you feel heard and understood.
                     </p>
                     <div className="grid grid-cols-2 gap-4 pt-4">
                         <div className="flex items-center space-x-2">
-                             <Heart className="text-primary-dark" />
-                             <span className="font-medium text-text-main">Empathy First</span>
+                             <Heart className="w-5 h-5 text-accent" />
+                             <span className="font-sans font-medium text-text-heading text-sm">Empathy First</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <BookOpen className="text-primary-dark" />
-                             <span className="font-medium text-text-main">Evidence Based</span>
+                             <BookOpen className="w-5 h-5 text-accent" />
+                             <span className="font-sans font-medium text-text-heading text-sm">Evidence Based</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Users className="text-primary-dark" />
-                             <span className="font-medium text-text-main">Patient-Centered</span>
+                             <Users className="w-5 h-5 text-accent" />
+                             <span className="font-sans font-medium text-text-heading text-sm">Patient-Centered</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                             <Award className="text-primary-dark" />
-                             <span className="font-medium text-text-main">Privacy Assured</span>
+                             <Award className="w-5 h-5 text-accent" />
+                             <span className="font-sans font-medium text-text-heading text-sm">Privacy Assured</span>
                         </div>
                     </div>
                 </div>
@@ -76,7 +77,7 @@ export default function About() {
                     <img 
                         src={raviConferenceFull}
                         alt="Dr. Ravi Timasina Conference" 
-                        className="rounded-2xl shadow-lg w-full object-cover h-[500px]"
+                        className="rounded-2xl shadow-card w-full object-cover h-[500px]"
                     />
                 </div>
             </div>
@@ -84,31 +85,28 @@ export default function About() {
       </section>
 
       {/* Experience Timeline */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-cream">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900">Experience & Credentials</h2>
-            <p className="text-gray-600 mt-2">8+ Years of Clinical Excellence</p>
+            <h2 className="text-3xl font-serif font-bold text-text-heading">Experience & Credentials</h2>
+            <p className="text-text-body mt-2 font-sans">8+ Years of Clinical Excellence</p>
           </div>
 
           <div className="max-w-3xl mx-auto relative">
-            {/* Vertical Line */}
-            <div className="absolute left-0 md:left-1/2 transform md:-translate-x-px top-0 h-full w-0.5 bg-gray-200"></div>
+            <div className="absolute left-0 md:left-1/2 transform md:-translate-x-px top-0 h-full w-0.5 bg-sage/30"></div>
 
             <div className="space-y-12">
               {experiences.map((exp, index) => (
                 <div key={index} className={`relative flex flex-col md:flex-row ${index % 2 === 0 ? 'md:flex-row-reverse' : ''} items-center w-full`}>
-                  {/* Dot */}
-                  <div className="absolute left-[-5px] md:left-1/2 transform md:-translate-x-1/2 w-4 h-4 bg-primary rounded-full border-4 border-white shadow-sm z-10 mt-1.5 md:mt-0"></div>
+                  <div className="absolute left-[-5px] md:left-1/2 transform md:-translate-x-1/2 w-4 h-4 bg-accent rounded-full border-4 border-cream shadow-sm z-10 mt-1.5 md:mt-0"></div>
                   
-                  {/* Content */}
                   <div className="w-full md:w-1/2 pl-8 md:pl-0 md:pr-12 md:text-right">
                      <div className={`${index % 2 === 0 ? 'md:text-left md:pl-12 md:pr-0' : ''}`}>
-                        <span className="inline-block py-1 px-3 rounded-full bg-secondary/20 text-primary-dark text-sm font-bold mb-2">
+                        <span className="inline-block py-1 px-3 rounded-full bg-sage/15 text-accent text-xs font-sans font-bold mb-2">
                         {exp.year}
                         </span>
-                        <h3 className="text-xl font-bold text-gray-900">{exp.title}</h3>
-                        <p className="text-gray-600 mt-2">{exp.description}</p>
+                        <h3 className="text-lg font-serif font-bold text-text-heading">{exp.title}</h3>
+                        <p className="text-text-body text-sm font-sans mt-1">{exp.description}</p>
                      </div>
                   </div>
                    <div className="w-full md:w-1/2"></div>
@@ -122,22 +120,22 @@ export default function About() {
        {/* Beyond the Clinic */}
        <section className="py-16 bg-warm-rose">
            <div className="container mx-auto px-4 text-center max-w-4xl">
-               <h2 className="text-3xl font-bold text-text-main mb-6">Beyond the Clinic</h2>
-               <p className="text-lg text-text-main leading-relaxed mb-8">
+               <h2 className="text-3xl font-serif font-bold text-text-heading mb-6">Beyond the Clinic</h2>
+               <p className="text-base text-text-body leading-relaxed mb-8 font-sans">
                    Healing doesn't just happen within four walls. I am actively involved in community mental health awareness, schools workshops, and corporate wellness programs to build a more resilient society.
                </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Card className="p-6 text-center bg-white shadow-sm">
-                        <div className="font-bold text-primary mb-2">School Programs</div>
-                        <p className="text-sm text-text-muted">Educating students on stress and emotional regulation.</p>
+                    <Card className="p-6 text-center">
+                        <div className="font-serif font-bold text-accent mb-2">School Programs</div>
+                        <p className="text-sm text-text-body font-sans">Educating students on stress and emotional regulation.</p>
                     </Card>
-                     <Card className="p-6 text-center bg-white shadow-sm">
-                        <div className="font-bold text-primary mb-2">Corporate Workshops</div>
-                        <p className="text-sm text-text-muted">Managing workplace stress and burnout.</p>
+                     <Card className="p-6 text-center">
+                        <div className="font-serif font-bold text-accent mb-2">Corporate Workshops</div>
+                        <p className="text-sm text-text-body font-sans">Managing workplace stress and burnout.</p>
                     </Card>
-                     <Card className="p-6 text-center bg-white shadow-sm">
-                        <div className="font-bold text-primary mb-2">Public Talks</div>
-                        <p className="text-sm text-text-muted">Destigmatizing mental illness in Nepal.</p>
+                     <Card className="p-6 text-center">
+                        <div className="font-serif font-bold text-accent mb-2">Public Talks</div>
+                        <p className="text-sm text-text-body font-sans">Destigmatizing mental illness in Nepal.</p>
                     </Card>
                 </div>
            </div>

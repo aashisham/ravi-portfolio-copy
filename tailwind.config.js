@@ -7,41 +7,48 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Primary palette
         primary: {
-          DEFAULT: '#4A707A',    // Deep Slate Teal (Primary Action)
-          light: '#59848f',      // Lighter variant for hover
-          dark: '#3b5a61',       // Darker variant for contrast
+          DEFAULT: '#2C3E50',    // Dark navy for headings
+          light: '#3D5266',
+          dark: '#1A252F',
         },
-        secondary: {
-          DEFAULT: '#76A5AF',    // Muted Sage (Secondary Action)
-          light: '#8fb7bf',
-          dark: '#5e868f',
+        accent: {
+          DEFAULT: '#4A707A',    // Teal for buttons & links
+          light: '#5A8A95',
+          dark: '#3B5A61',
+          hover: '#3B5A61',
         },
-        'neutral-bg': '#F7F5F2', // Off-White/Pearl (Background)
-        
-        // Service Colors
-        'service-aqua': '#B8D1D1',    // Soft Aqua
-        'service-mint': '#C2D3C2',    // Dusty Mint
-        'service-lavender': '#CDC1E0', // Pale Lavender
-        
-        // Accents
-        'warm-rose': '#E8D1D1',       // Warm Rose (Testimonials)
-        
-        // Legacy mappings for compatibility, but updated to new theme
-        cta: {
-          DEFAULT: '#4A707A',    // Deep Slate Teal
-          hover: '#3b5a61',      // Darker Teal
+        sage: {
+          DEFAULT: '#76A5AF',    // Muted sage for secondary
+          light: '#8FB7BF',
+          dark: '#5E868F',
         },
-        'text-main': '#2C3E50',  // Deep Blue-Grey for better contrast
-        'text-muted': '#5D6D7E',
+        // Backgrounds
+        cream: '#FAF7F4',        // Main page background
+        // Service card tints
+        'svc-green': '#E8F0E8',
+        'svc-blue': '#DFEAF1',
+        'svc-pink': '#F5E6EC',
+        // Accent backgrounds
+        'warm-rose': '#F8ECEC',
+        // About banner gradient
+        'about-start': '#5B7B7A',
+        'about-end': '#7A9E96',
+        // Text
+        'text-heading': '#2C3E50',
+        'text-body': '#5D6D7E',
+        'text-light': '#8B9DAF',
         white: '#ffffff',
       },
       fontFamily: {
-        sans: ['system-ui', '-apple-system', 'sans-serif'],
-        serif: ['Georgia', 'serif'], 
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['Playfair Display', 'Georgia', 'serif'],
       },
       boxShadow: {
-        'card': '0 4px 20px rgba(74, 112, 122, 0.08)', // Tinted shadow
+        'card': '0 2px 16px rgba(0,0,0,0.06)',
+        'card-hover': '0 8px 30px rgba(0,0,0,0.10)',
+        'soft': '0 1px 8px rgba(0,0,0,0.04)',
       },
     },
   },
