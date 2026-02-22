@@ -7,31 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Primary palette
+        // Primary palette — extracted from reference image
         primary: {
-          DEFAULT: '#2C3E50',    // Dark navy for headings
+          DEFAULT: '#2C3E50',    // Dark navy headings
           light: '#3D5266',
           dark: '#1A252F',
         },
         accent: {
-          DEFAULT: '#4A707A',    // Teal for buttons & links
-          light: '#5A8A95',
-          dark: '#3B5A61',
-          hover: '#3B5A61',
+          DEFAULT: '#3B5E5A',    // Deep forest-teal (CTA buttons)
+          light: '#4A706B',
+          dark: '#2E4A47',
+          hover: '#2E4A47',
         },
         sage: {
-          DEFAULT: '#76A5AF',    // Muted sage for secondary
-          light: '#8FB7BF',
-          dark: '#5E868F',
+          DEFAULT: '#7A9E96',    // Muted sage (secondary / banner end)
+          light: '#8FB7AE',
+          dark: '#5B7B7A',      // About banner start
         },
         // Backgrounds
-        cream: '#FAF7F4',        // Main page background
+        cream: '#F5F0EC',        // Warm blush-cream page background
         // Service card tints
-        'svc-green': '#E8F0E8',
-        'svc-blue': '#DFEAF1',
-        'svc-pink': '#F5E6EC',
+        'svc-green': '#E8EFE8',  // Soft sage tint
+        'svc-blue': '#DEEAF1',   // Soft blue tint
+        'svc-pink': '#F5E2E8',   // Soft rose tint
         // Accent backgrounds
-        'warm-rose': '#F8ECEC',
+        'warm-rose': '#FAE8E8',  // Testimonial blush background
         // About banner gradient
         'about-start': '#5B7B7A',
         'about-end': '#7A9E96',
