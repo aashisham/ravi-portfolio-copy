@@ -7,6 +7,7 @@ import Services from './pages/Services';
 import Contact from './pages/Contact';
 import Research from './pages/Research';
 import WellnessCheck from './pages/WellnessCheck';
+import ArticlePage from './pages/ArticlePage';
 
 function ScrollToTop() {
   const location = useLocation();
@@ -28,6 +29,7 @@ function App() {
           <Route path="/research" element={<Research />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/assessment" element={<WellnessCheck />} />
+          <Route path="/articles/:slug" element={<ArticlePage />} />
         </Routes>
       </Layout>
     </Router>

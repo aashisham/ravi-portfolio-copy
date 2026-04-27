@@ -1,37 +1,12 @@
+import { Link } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { ExternalLink, BookOpen } from 'lucide-react';
+import { ExternalLink, BookOpen, ArrowRight } from 'lucide-react';
+import { articles as allArticles, toSlug } from '../data/articles';
 
 export default function Research() {
-  const researchPapers = [
-     {
-      title: "Anxiety disorders among people with epilepsy",
-      source: "33rd International Epilepsy Conference",
-      type: "Research Paper",
-      link: "https://www.researchgate.net/publication/340377938_Anxiety_disorders_among_people_with_epilepsy_in_various_out-patients_at_Tribhuvan_University_Teaching_Hospital",
-      description: "A clinical study assessing the prevalence of anxiety disorders among epilepsy out-patients.",
-      date: "2019"
-    },
-    {
-      title: "Quality of Media Reporting of Suicide in Nepal",
-      source: "Psychiarty Journal 2022",
-      type: "Research Paper",
-      link: "https://www.researchgate.net/publication/361812896_Quality_of_Media_Reporting_of_Suicide_in_Nepal",
-      description: "Assessing the quality of media reporting of suicide in Nepal.",
-      date: "2022"
-    },
-  ];
-
-  const articles = [
-    {
-      title: "Behind the Inattention",
-      source: "My Republica",
-      type: "Article",
-      link: "https://myrepublica.nagariknetwork.com/news/behind-the-inattention",
-      description: "Exploring the complexities of ADHD and inattention issues in the modern world.",
-      date: "2017"
-    },
-  ];
+  const researchPapers = allArticles.filter((a) => a.type === 'research');
+  const communityArticles = allArticles.filter((a) => a.type === 'article');
 
   return (
     <div className="bg-cream min-h-screen pb-20">
@@ -79,16 +54,16 @@ export default function Research() {
                 <Card key={index} hoverEffect className="h-full flex flex-col p-6 border-l-4 border-l-accent">
                 <div className="flex items-start justify-between mb-3">
                     <div className="bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-sans font-bold uppercase tracking-wider">
-                        {paper.type}
+                        Research
                     </div>
                     <span className="text-text-light text-xs font-sans">{paper.date}</span>
                 </div>
                 <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{paper.title}</h3>
                 <p className="text-xs font-sans font-medium text-sage-dark mb-3">{paper.source}</p>
                 <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{paper.description}</p>
-                <a href={paper.link} target="_blank" rel="noopener noreferrer">
+                <a href={paper.originalUrl} target="_blank" rel="noopener noreferrer">
                     <Button variant="outline" fullWidth className="text-sm group">
-                        Read on ResearchGate <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                        Read on {paper.source} <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
                 </a>
                 </Card>
@@ -100,22 +75,22 @@ export default function Research() {
         <div>
             <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-sage pl-4">Articles & Community</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {articles.map((article, index) => (
+            {communityArticles.map((article, index) => (
                 <Card key={index} hoverEffect className="h-full flex flex-col p-6 border-l-4 border-l-sage">
                 <div className="flex items-start justify-between mb-3">
                     <div className="bg-sage/15 text-accent px-3 py-1 rounded-full text-xs font-sans font-bold uppercase tracking-wider">
-                        {article.type}
+                        Article
                     </div>
                     <span className="text-text-light text-xs font-sans">{article.date}</span>
                 </div>
                 <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{article.title}</h3>
                 <p className="text-xs font-sans font-medium text-sage-dark mb-3">{article.source}</p>
                 <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{article.description}</p>
-                <a href={article.link} target="_blank" rel="noopener noreferrer">
+                <Link to={`/articles/${toSlug(article.title)}`}>
                     <Button variant="outline" fullWidth className="text-sm group">
-                        Read More <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                        Read More <ArrowRight size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
-                </a>
+                </Link>
                 </Card>
             ))}
             </div>
