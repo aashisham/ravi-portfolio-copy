@@ -7,6 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Brand palette — Client requested #E9BCEC
+        brand: {
+          DEFAULT: '#E9BCEC',    // Soft pastel pink/lavender
+          light: '#F8EEF8',      // Very soft tint for backgrounds
+          dark: '#D0A3D0',       // Darker tone for borders
+        },
         // Primary palette — extracted from reference image
         primary: {
           DEFAULT: '#2C3E50',    // Dark navy headings
@@ -25,7 +31,7 @@ export default {
           dark: '#5B7B7A',      // About banner start
         },
         // Backgrounds
-        cream: '#F5F0EC',        // Warm blush-cream page background
+        cream: '#FCF5FC',        // Main site background — a very soft shade of the #E9BCEC primary theme
         // Service card tints
         'svc-green': '#E8EFE8',  // Soft sage tint
         'svc-blue': '#DEEAF1',   // Soft blue tint

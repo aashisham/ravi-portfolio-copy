@@ -149,13 +149,13 @@ export default function Home() {
         </div>
       )}
 
-      {/* ═══════ HERO + ABOUT (Watercolor wash bg) ═══════ */}
-      <section className="relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #F5F0EC 0%, #EDE8E3 40%, #E8EFEA 70%, #F0EAE5 100%)' }}>
+      {/* ═══════ HERO + ABOUT (Brand wash bg) ═══════ */}
+      <section className="relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
         {/* Watercolor blobs */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-[#B8CDD8]/30 via-[#C5D5C5]/20 to-transparent rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-to-tr from-[#C5D5C5]/25 via-[#E8C5C5]/15 to-transparent rounded-full blur-3xl"></div>
-          <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-[#E8D1D1]/15 rounded-full blur-3xl"></div>
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-brand/30 via-brand-light/50 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-to-tr from-brand-light/40 via-brand/20 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-brand/15 rounded-full blur-3xl"></div>
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
@@ -188,8 +188,8 @@ export default function Home() {
               <div className="relative z-10 max-w-md mx-auto lg:max-w-none">
                 <img src={raviPortrait} alt="Dr. Ravi Raj Timasina" className="w-full aspect-[3/4] max-h-[600px] object-cover object-top rounded-2xl shadow-card" />
               </div>
-              <div className="absolute -top-8 -right-8 w-48 h-48 bg-[#C5D5C5]/20 rounded-full blur-2xl"></div>
-              <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-[#E8C5C5]/25 rounded-full blur-2xl"></div>
+              <div className="absolute -top-8 -right-8 w-48 h-48 bg-brand-light/60 rounded-full blur-2xl"></div>
+              <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-brand/20 rounded-full blur-2xl"></div>
             </div>
           </div>
         </div>
@@ -230,8 +230,8 @@ export default function Home() {
 
 
 
-      {/* ═══════ LATEST ARTICLES (cream bg, full-width cards) ═══════ */}
-      <section className="py-12" style={{ background: '#F5F0EC' }}>
+      {/* ═══════ LATEST ARTICLES (brand-light bg) ═══════ */}
+      <section className="py-12 bg-brand-light">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-serif font-bold text-text-heading">Latest Articles</h2>
@@ -308,7 +308,7 @@ export default function Home() {
       </section>
 
       {/* ═══════ SOCIAL EVENTS GALLERY (single row, auto-sliding) ═══════ */}
-      <section className="py-12" style={{ background: '#F5F0EC' }}>
+      <section className="py-12 bg-brand/5">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-6">
             <Camera className="w-5 h-5 text-accent" />
@@ -333,8 +333,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════ TESTIMONIALS (pink gradient wash — matching reference) ═══════ */}
-      <section className="py-14" style={{ background: 'linear-gradient(135deg, #FAE8E8 0%, #F5E2E8 50%, #FAE8E8 100%)' }}>
+      {/* ═══════ TESTIMONIALS (brand gradient wash) ═══════ */}
+      <section className="py-14" style={{ background: 'linear-gradient(135deg, #FDF9FD 0%, #F8EEF8 50%, #FDF9FD 100%)' }}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center">
             <span className="text-5xl font-serif text-accent/60 leading-none">"</span>

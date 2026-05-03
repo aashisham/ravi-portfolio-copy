@@ -31,8 +31,8 @@ export function Header() {
       className={clsx(
         'fixed w-full z-50 transition-all duration-300',
         isScrolled 
-          ? 'bg-white/95 backdrop-blur-sm shadow-soft py-2' 
-          : 'bg-white/80 backdrop-blur-sm py-4'
+          ? 'bg-brand shadow-md py-2 border-b border-brand-dark/20' 
+          : 'bg-brand/90 backdrop-blur-sm py-4'
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
