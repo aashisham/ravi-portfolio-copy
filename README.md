@@ -99,6 +99,42 @@ npm run fetch-articles -- --force
 
 Cached files are stored in `public/article-cache/` as JSON.
 
+### 📬 Contact Form (Google Sheets)
+
+The contact form uses a modular provider system. By default, submissions are sent to a Google Sheet via Google Apps Script.
+
+#### Setup
+
+1. Create a new [Google Sheet](https://sheets.google.com)
+2. Add headers in Row 1: `Timestamp | Name | Email | Phone | Subject | Message | Source`
+3. Go to **Extensions → Apps Script**
+4. Paste the code from `scripts/google-apps-script.js`
+5. Click **Deploy → New deployment** → Web app → Access: Anyone
+6. Copy the deployment URL
+7. Create a `.env` file in the project root:
+
+```env
+VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec
+```
+
+8. Restart the dev server
+
+#### Switching Providers
+
+The form submission system is modular. To switch providers, edit `src/services/formService.ts`:
+
+```ts
+// Google Sheets (default):
+import { googleSheetsProvider } from './providers/googleSheetsProvider';
+const activeProvider = googleSheetsProvider;
+
+// Console (development):
+import { consoleProvider } from './providers/consoleProvider';
+const activeProvider = consoleProvider;
+```
+
+To add a new provider (e.g., Web3Forms, EmailJS), create a new file in `src/services/providers/` implementing the `FormProvider` interface.
+
 ### 🛠️ Built With
 
 - [React](https://react.dev/)

@@ -1,27 +1,32 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { submitContactForm, type ContactFormData } from '../services/formService';
 
-type FormData = {
-  name: string;
-  email: string;
-  phone: string;
-  subject: string;
-  message: string;
-};
+type FormData = ContactFormData;
 
 export default function Contact() {
   const { register, handleSubmit, formState: { errors }, reset } = useForm<FormData>();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const onSubmit = (data: FormData) => {
-    console.log(data);
-    setTimeout(() => {
+  const onSubmit = async (data: FormData) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const result = await submitContactForm(data);
+
+    setIsSubmitting(false);
+
+    if (result.success) {
       setIsSubmitted(true);
       reset();
-    }, 1000);
+    } else {
+      setSubmitError(result.message);
+    }
   };
 
   return (
@@ -110,6 +115,11 @@ export default function Contact() {
                 </div>
             ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                {/* Honeypot — hidden from humans, bots auto-fill it */}
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', top: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }}>
+                    <label htmlFor="_hp">Leave this empty</label>
+                    <input {...register("_hp")} type="text" id="_hp" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div>
                     <label htmlFor="name" className="block text-xs font-sans font-medium text-text-body mb-1">Full Name</label>
                     <input
@@ -173,7 +183,19 @@ export default function Contact() {
                      {errors.message && <span className="text-red-500 text-xs font-sans">{errors.message.message}</span>}
                 </div>
 
-                <Button type="submit" fullWidth>Send Message</Button>
+                {submitError && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm font-sans">
+                      {submitError}
+                    </div>
+                )}
+
+                <Button type="submit" fullWidth disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...</>
+                  ) : (
+                    'Send Message'
+                  )}
+                </Button>
                 </form>
             )}
           </Card>
