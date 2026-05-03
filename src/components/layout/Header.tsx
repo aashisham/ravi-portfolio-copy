@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -22,7 +22,7 @@ export function Header() {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Research', path: '/research' },
-    { name: 'Wellness Check-in', path: '/assessment' },
+    { name: 'Assessment', path: '/assessment' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -99,7 +99,7 @@ export function Header() {
                 to={link.path}
                 className={clsx(
                   "text-sm font-sans font-medium py-2 transition-colors",
-                  location.pathname === link.path ? 'text-accent' : 'text-text-body'
+                  location.pathname === link.path ? 'text-accent bg-accent/5 pl-3 border-l-2 border-accent rounded-r-md' : 'text-text-body'
                 )}
                 onClick={() => setIsMenuOpen(false)}
               >

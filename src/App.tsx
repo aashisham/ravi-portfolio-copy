@@ -9,6 +9,8 @@ import Research from './pages/Research';
 import WellnessCheck from './pages/WellnessCheck';
 import ArticlePage from './pages/ArticlePage';
 
+import NotFound from './pages/NotFound';
+
 function ScrollToTop() {
   const location = useLocation();
   useLayoutEffect(() => {
@@ -30,6 +32,7 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/assessment" element={<WellnessCheck />} />
           <Route path="/articles/:slug" element={<ArticlePage />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>
     </Router>

@@ -46,15 +46,20 @@ export default function Home() {
   const nextArticlePage = () => setArticlePage((p) => (p + 1) % totalArticlePages);
   const prevArticlePage = () => setArticlePage((p) => (p - 1 + totalArticlePages) % totalArticlePages);
 
-  // ─── Testimonials ───
+  // ─── Testimonials (auto-rotate every 5.5s) ───
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const testimonials = [
     { quote: "Dr. Timasina provided me with compassionate and effective care that has changed my life for the better. His understanding of my condition was truly remarkable.", author: "Patient from Pokhara" },
     { quote: "After years of struggling with anxiety, Dr. Ravi helped me find the right combination of therapy and medication. I finally feel like myself again.", author: "Anonymous Patient" },
     { quote: "The level of care and personal attention I received was outstanding. Dr. Timasina truly listens and creates a safe space for healing.", author: "Patient from Kathmandu" },
   ];
-  const nextTestimonial = () => setTestimonialIndex((p) => (p + 1) % testimonials.length);
+  const nextTestimonial = useCallback(() => setTestimonialIndex((p) => (p + 1) % testimonials.length), [testimonials.length]);
   const prevTestimonial = () => setTestimonialIndex((p) => (p - 1 + testimonials.length) % testimonials.length);
+
+  useEffect(() => {
+    const timer = setInterval(nextTestimonial, 5500);
+    return () => clearInterval(timer);
+  }, [nextTestimonial]);
 
   // ─── Photo gallery: single-row strip, auto-slides right-to-left ───
   const [galleryOffset, setGalleryOffset] = useState(0);
@@ -181,7 +186,7 @@ export default function Home() {
             </div>
             <div className="lg:w-1/2 relative">
               <div className="relative z-10 max-w-md mx-auto lg:max-w-none">
-                <img src={raviPortrait} alt="Dr. Ravi Raj Timasina" className="w-full h-[500px] object-cover object-top rounded-2xl shadow-card" />
+                <img src={raviPortrait} alt="Dr. Ravi Raj Timasina" className="w-full aspect-[3/4] max-h-[600px] object-cover object-top rounded-2xl shadow-card" />
               </div>
               <div className="absolute -top-8 -right-8 w-48 h-48 bg-[#C5D5C5]/20 rounded-full blur-2xl"></div>
               <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-[#E8C5C5]/25 rounded-full blur-2xl"></div>
@@ -223,22 +228,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════ ABOUT ME BANNER (teal gradient) ═══════ */}
-      {/* <section className="bg-gradient-to-r from-[#5B7B7A] to-[#7A9E96]">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-serif font-bold text-white mb-1">About Me</h2>
-              <p className="text-white/80 font-sans text-sm italic">Caring, Experienced, Here to Help You Thrive</p>
-            </div>
-            <Link to="/about">
-              <Button className="bg-white/20 text-white hover:bg-white/30 border-white/40 border backdrop-blur-sm text-sm">
-                Read More <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section> */}
+
 
       {/* ═══════ LATEST ARTICLES (cream bg, full-width cards) ═══════ */}
       <section className="py-12" style={{ background: '#F5F0EC' }}>
@@ -261,8 +251,8 @@ export default function Home() {
                 <div key={pageIdx} className="w-full flex-shrink-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => (
-                      <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-row">
-                        <div className="w-40 md:w-48 flex-shrink-0">
+                      <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row">
+                        <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
                           <img src={article.image} alt={article.title} className="w-full h-full object-cover" />
                         </div>
                         <div className="p-5 flex flex-col justify-center">
@@ -289,7 +279,7 @@ export default function Home() {
 
           <div className="flex justify-center gap-2 mt-5">
             {Array.from({ length: totalArticlePages }).map((_, i) => (
-              <button key={i} onClick={() => setArticlePage(i)} className={`w-2 h-2 rounded-full transition-all duration-300 ${articlePage === i ? 'bg-accent w-5' : 'bg-gray-300 hover:bg-gray-400'}`} />
+              <button key={i} onClick={() => setArticlePage(i)} aria-label={`Go to article page ${i + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${articlePage === i ? 'bg-accent w-5' : 'bg-gray-300 hover:bg-gray-400'}`} />
             ))}
           </div>
         </div>
@@ -326,15 +316,18 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {visiblePhotos.map((photo, i) => (
-              <div key={`${galleryOffset}-${i}`} className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: `${i * 80}ms` }}>
-                <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+              <div key={`${galleryOffset}-${i}`} className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500 relative group" style={{ animationDelay: `${i * 80}ms` }}>
+                <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-3 pt-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <p className="text-white text-xs font-sans truncate">{photo.caption}</p>
+                </div>
               </div>
             ))}
           </div>
           {/* Dots */}
           <div className="flex justify-center gap-1.5 mt-4">
             {photos.map((_, i) => (
-              <button key={i} onClick={() => setGalleryOffset(i)} className={`w-2 h-2 rounded-full transition-all duration-300 ${galleryOffset === i ? 'bg-accent w-5' : 'bg-gray-300 hover:bg-gray-400'}`} />
+              <button key={i} onClick={() => setGalleryOffset(i)} aria-label={`Go to gallery slide ${i + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${galleryOffset === i ? 'bg-accent w-5' : 'bg-gray-300 hover:bg-gray-400'}`} />
             ))}
           </div>
         </div>
@@ -360,15 +353,15 @@ export default function Home() {
             <span className="text-5xl font-serif text-accent/60 leading-none">"</span>
             
             <div className="flex items-center justify-center gap-4 mt-4">
-              <button onClick={prevTestimonial} className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
+              <button onClick={prevTestimonial} aria-label="Previous testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <div className="flex gap-2">
                 {testimonials.map((_, index) => (
-                  <button key={index} onClick={() => setTestimonialIndex(index)} className={`w-2 h-2 rounded-full transition-all duration-300 ${testimonialIndex === index ? 'bg-accent w-5' : 'bg-accent/30 hover:bg-accent/50'}`} />
+                  <button key={index} onClick={() => setTestimonialIndex(index)} aria-label={`Go to testimonial ${index + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${testimonialIndex === index ? 'bg-accent w-5' : 'bg-accent/30 hover:bg-accent/50'}`} />
                 ))}
               </div>
-              <button onClick={nextTestimonial} className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
+              <button onClick={nextTestimonial} aria-label="Next testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>

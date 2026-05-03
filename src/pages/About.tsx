@@ -93,14 +93,14 @@ export default function About() {
           </div>
 
           <div className="max-w-3xl mx-auto relative">
-            <div className="absolute left-0 md:left-1/2 transform md:-translate-x-px top-0 h-full w-0.5 bg-sage/30"></div>
+            <div className="absolute left-4 md:left-1/2 transform md:-translate-x-px top-0 h-full w-0.5 bg-sage/30"></div>
 
             <div className="space-y-12">
               {experiences.map((exp, index) => (
-                <div key={index} className={`relative flex flex-col md:flex-row ${index % 2 === 0 ? 'md:flex-row-reverse' : ''} items-center w-full`}>
-                  <div className="absolute left-[-5px] md:left-1/2 transform md:-translate-x-1/2 w-4 h-4 bg-accent rounded-full border-4 border-cream shadow-sm z-10 mt-1.5 md:mt-0"></div>
+                <div key={index} className={`relative flex flex-col md:flex-row ${index % 2 === 0 ? 'md:flex-row-reverse' : ''} items-start md:items-center w-full`}>
+                  <div className="absolute left-[10px] md:left-1/2 transform md:-translate-x-1/2 w-4 h-4 bg-accent rounded-full border-4 border-cream shadow-sm z-10 top-1 md:top-auto"></div>
                   
-                  <div className="w-full md:w-1/2 pl-8 md:pl-0 md:pr-12 md:text-right">
+                  <div className="w-full md:w-1/2 pl-10 md:pl-0 md:pr-12 md:text-right">
                      <div className={`${index % 2 === 0 ? 'md:text-left md:pl-12 md:pr-0' : ''}`}>
                         <span className="inline-block py-1 px-3 rounded-full bg-sage/15 text-accent text-xs font-sans font-bold mb-2">
                         {exp.year}
@@ -109,7 +109,7 @@ export default function About() {
                         <p className="text-text-body text-sm font-sans mt-1">{exp.description}</p>
                      </div>
                   </div>
-                   <div className="w-full md:w-1/2"></div>
+                   <div className="hidden md:block w-full md:w-1/2"></div>
                 </div>
               ))}
             </div>
