@@ -22,7 +22,7 @@ export function Header() {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Research', path: '/research' },
-    { name: 'Assessment', path: '/assessment' },
+    { name: 'Toolkit', path: '/selfhelp' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -43,10 +43,10 @@ export function Header() {
                 <img src="/favicon.svg" alt="Logo" className="w-5 h-5" />
              </div>
              <div>
-                <span className="text-lg md:text-xl font-serif font-semibold text-text-heading tracking-tight block leading-none">
+                <span className="text-lg md:text-xl font-header font-semibold text-text-heading tracking-tight block leading-none">
                   Dr. Ravi Raj Timasina
                 </span>
-                <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-sans">
+                <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-header">
                   Consultant Psychiatrist
                 </span>
              </div>
@@ -59,7 +59,7 @@ export function Header() {
                 key={link.name} 
                 to={link.path} 
                 className={clsx(
-                  "text-sm font-sans font-medium transition-colors relative group",
+                  "text-sm font-header font-medium transition-colors relative group",
                   location.pathname === link.path 
                     ? 'text-accent' 
                     : 'text-text-body hover:text-accent'
@@ -98,7 +98,7 @@ export function Header() {
                 key={link.name}
                 to={link.path}
                 className={clsx(
-                  "text-sm font-sans font-medium py-2 transition-colors",
+                  "text-sm font-header font-medium py-2 transition-colors",
                   location.pathname === link.path ? 'text-accent bg-accent/5 pl-3 border-l-2 border-accent rounded-r-md' : 'text-text-body'
                 )}
                 onClick={() => setIsMenuOpen(false)}

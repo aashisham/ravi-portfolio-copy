@@ -30,7 +30,7 @@ function App() {
           <Route path="/services" element={<Services />} />
           <Route path="/research" element={<Research />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/assessment" element={<WellnessCheck />} />
+          <Route path="/selfhelp" element={<WellnessCheck />} />
           <Route path="/articles/:slug" element={<ArticlePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

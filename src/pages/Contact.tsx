@@ -58,29 +58,29 @@ export default function Contact() {
                         <MapPin className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
                             <p className="font-sans font-semibold text-text-heading text-sm">Location</p>
-                            <p className="text-sm text-text-body font-sans">Pokhara, Kaski, Nepal</p>
+                            <a href="https://maps.app.goo.gl/VpnYPHY2JMAqmLFr7" target="_blank" className="text-sm text-text-body font-sans"> Shantipath 10, Street no. 10-8.1 , Amarsingh, Kaski </a>
                         </div>
                     </div>
                     <div className="flex items-start">
                         <Phone className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
                             <p className="font-sans font-semibold text-text-heading text-sm">Phone</p>
-                            <p className="text-sm text-text-body font-sans">+977 9800000000</p>
-                            <p className="text-xs text-text-light font-sans">Sun - Fri, 9am - 5pm</p>
+                            <a  href="tel:+9779856085995" className="text-sm text-text-body font-sans">+977 9856085995</a>
+                            <p className="text-xs text-text-light font-sans">Sun - Fri, 8:00 AM - 6:00 PM </p>
                         </div>
                     </div>
                     <div className="flex items-start">
                         <Mail className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
                             <p className="font-sans font-semibold text-text-heading text-sm">Email</p>
-                            <p className="text-sm text-text-body font-sans">info@drraviraj.com</p>
+                            <a href="mailto:contact@drraviraj.com" className="text-sm text-text-body font-sans">contact@drraviraj.com</a>
                         </div>
                     </div>
                      <div className="flex items-start">
                         <Clock className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
                             <p className="font-sans font-semibold text-text-heading text-sm">Opening Hours</p>
-                            <p className="text-sm text-text-body font-sans">Sunday - Friday: 10:00 AM - 5:00 PM</p>
+                            <p className="text-sm text-text-body font-sans">Sunday - Friday: 8:00 AM - 9:00 AM , 1:00 PM - 2:00 PM , 4:00 PM - 5:30 PM</p>
                             <p className="text-sm text-text-body font-sans">Saturday: Closed</p>
                         </div>
                     </div>
@@ -90,14 +90,14 @@ export default function Contact() {
             {/* Map */}
             <div className="rounded-xl overflow-hidden h-64 shadow-card bg-gray-100 relative group">
                  <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d112702.3276856037!2d83.91421033281206!3d28.20967073232!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3995937bbf0376ff%3A0xf6cf823b9702c644!2sPokhara!5e0!3m2!1sen!2snp!4v1709400000000!5m2!1sen!2snp" 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3621.3430959114517!2d83.99674447548954!3d28.2059491033243!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399595ad32ca45f5%3A0x321bd3c0d4d907a1!2sIndex%20Speciality%20Clinic!5e1!3m2!1sen!2snp!4v1778233912166!5m2!1sen!2snp" 
                     width="100%" 
                     height="100%" 
                     style={{border:0}} 
                     allowFullScreen={false} 
                     loading="lazy" 
                     referrerPolicy="no-referrer-when-downgrade"
-                    title="Map of Pokhara"
+                    title="Map of Clinic"
                     className="grayscale group-hover:grayscale-0 transition-all duration-500"
                 ></iframe>
             </div>

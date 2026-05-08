@@ -50,6 +50,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['Playfair Display', 'Georgia', 'serif'],
+        header: ['Noto Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'card': '0 2px 16px rgba(0,0,0,0.06)',

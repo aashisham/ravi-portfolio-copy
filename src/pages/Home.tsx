@@ -66,7 +66,7 @@ export default function Home() {
   const photos = [
     { src: raviConference, caption: 'International Epilepsy Conference 2019' },
     { src: raviConferenceFull, caption: 'Community Mental Health Workshop' },
-    { src: hospitalBg, caption: 'Clinical Practice in Pokhara' },
+    // { src: hospitalBg, caption: 'Clinical Practice in Pokhara' },
     { src: raviPortrait, caption: 'Dr. Ravi Raj Timasina' },
     { src: raviConference, caption: 'Mental Health Awareness Program' },
     { src: raviConferenceFull, caption: 'Academic Collaboration Event' },
@@ -383,7 +383,7 @@ export default function Home() {
                   Take a quick 2-question GAD-2 anxiety screening. It's free, confidential, and takes less than a minute.
                 </p>
               </div>
-              <Link to="/assessment" className="flex-shrink-0">
+              <Link to="/selfhelp" className="flex-shrink-0">
                 <Button className="px-6">
                   Start Check-in <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>

@@ -1,5 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, BookOpen } from 'lucide-react';
+import { Mail, Phone, MapPin, Facebook, Instagram, Youtube, Linkedin, BookOpen, MessageCircle } from 'lucide-react';
+
+// Custom X (formerly Twitter) icon
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
 export function Footer() {
   const quickLinks = [
@@ -7,7 +16,7 @@ export function Footer() {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Research', path: '/research' },
-    { name: 'Wellness Check-in', path: '/assessment' },
+    { name: 'Wellness Check-in', path: '/selfhelp' },
     { name: 'Contact', path: '/contact' },
   ];
 
@@ -31,19 +40,25 @@ export function Footer() {
             <p className="text-sm text-text-body leading-relaxed font-sans">
               A dedicated mental health professional based in Pokhara, Nepal — providing compassionate, evidence-based psychiatric care to help individuals and families lead healthier, more fulfilling lives.
             </p>
-            {/* Social icons */}
+            {/* Social icons — Order: Facebook, Instagram, YouTube, LinkedIn, ResearchGate, X */}
             <div className="flex items-center gap-2 mt-5">
               <a href="https://www.facebook.com/mentalhealthpokhara/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
                 <Facebook className="w-3.5 h-3.5" />
               </a>
-              <a href="https://x.com/RaviRajTimasina" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
-                <Twitter className="w-3.5 h-3.5" />
+              <a href="https://www.instagram.com/drravirajtimasina/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
+                <Instagram className="w-3.5 h-3.5" />
+              </a>
+              <a href="https://www.youtube.com/@drravirajtimasina" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
+                <Youtube className="w-3.5 h-3.5" />
               </a>
               <a href="https://www.linkedin.com/in/ravi-raj-timasina/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
                 <Linkedin className="w-3.5 h-3.5" />
               </a>
               <a href="https://www.researchgate.net/profile/Ravi-Timasina" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
                 <BookOpen className="w-3.5 h-3.5" />
+              </a>
+              <a href="https://x.com/RaviRajTimasina" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors">
+                <XIcon className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
@@ -72,19 +87,30 @@ export function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-sm text-text-body font-sans">Pokhara, Kaski, Nepal</p>
+                  <a href="https://maps.app.goo.gl/VpnYPHY2JMAqmLFr7" target="_blank" className="text-sm text-text-body font-sans"> Shantipath 10, Street no. 10-8.1 , Amarsingh, Kaski </a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
                 <div>
-                  <a href="tel:+9779800000000" className="text-sm text-text-body hover:text-accent transition-colors font-sans">+977 9800000000</a>
+                  <a href="tel:+9779856085995" className="text-sm text-text-body hover:text-accent transition-colors font-sans">+977 9856085995</a>
                   <p className="text-xs text-text-light font-sans">Sun - Fri, 9am - 5pm</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <Mail className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
-                <a href="mailto:info@drraviraj.com" className="text-sm text-text-body hover:text-accent transition-colors font-sans">info@drraviraj.com</a>
+                <a href="mailto:contact@drraviraj.com" className="text-sm text-text-body hover:text-accent transition-colors font-sans">contact@drraviraj.com</a>
+              </li>
+              <li className="flex items-start gap-3">
+                <MessageCircle className="w-4 h-4 text-[#25D366] mt-0.5 flex-shrink-0" />
+                <a
+                  href="https://wa.me/9779856085995?text=Hello%20Dr.%20Ravi%20Raj%2C%20I%20would%20like%20to%20book%20a%20consultation."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-sans font-medium text-[#25D366] hover:text-[#128C7E] transition-colors"
+                >
+                  Chat on WhatsApp
+                </a>
               </li>
             </ul>
           </div>
