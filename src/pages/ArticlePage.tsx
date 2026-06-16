@@ -1,0 +1,175 @@
+import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { getArticleBySlug, toSlug } from '../data/articles';
+import { Button } from '../components/ui/Button';
+
+interface CachedArticle {
+  title: string;
+  content: string;
+  description: string;
+  image: string;
+  publishedDate: string;
+  fetchedAt: string;
+  originalUrl: string;
+}
+
+export default function ArticlePage() {
+  const { slug } = useParams<{ slug: string }>();
+  const article = slug ? getArticleBySlug(slug) : undefined;
+  const [cachedContent, setCachedContent] = useState<CachedArticle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!slug || !article) return;
+
+    setLoading(true);
+    setError(null);
+
+    fetch(`/article-cache/${slug}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error('not-cached');
+        return res.json();
+      })
+      .then((data: CachedArticle) => {
+        setCachedContent(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError('not-cached');
+        setLoading(false);
+      });
+  }, [slug, article]);
+
+  // ─── 404: Article not found in data ───
+  if (!article) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-cream text-center px-4">
+        <h1 className="text-4xl font-serif font-bold text-text-heading mb-4">Article Not Found</h1>
+        <p className="text-text-body font-sans mb-6">
+          The article you're looking for doesn't exist or may have been moved.
+        </p>
+        <Link to="/research">
+          <Button><ArrowLeft className="mr-2 w-4 h-4" /> Back to Articles</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-cream min-h-screen">
+      {/* ─── Sticky Article Header ─── */}
+      <div className="bg-white border-b border-gray-200 sticky top-[64px] z-30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Link
+                to="/research"
+                className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-text-light hover:text-accent hover:border-accent transition-colors flex-shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </Link>
+              <div className="min-w-0">
+                <h1 className="text-sm font-serif font-bold text-text-heading truncate">
+                  {article.title}
+                </h1>
+                <p className="text-[10px] text-text-light font-sans">
+                  {article.source} · {article.date}
+                </p>
+              </div>
+            </div>
+            <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0">
+              <Button variant="outline" className="text-xs px-3 py-1.5">
+                View Original <ExternalLink className="ml-1.5 w-3 h-3" />
+              </Button>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── Article Content ─── */}
+      <div className="container mx-auto px-6 sm:px-10 lg:px-16 py-10 max-w-4xl">
+        {loading && (
+          <div className="flex flex-col items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-accent animate-spin mb-3" />
+            <p className="text-sm text-text-body font-sans">Loading article...</p>
+          </div>
+        )}
+
+        {error && (
+          <div className="bg-white rounded-xl p-8 shadow-soft text-center">
+            <AlertCircle className="w-10 h-10 text-accent/50 mx-auto mb-4" />
+            <h2 className="text-xl font-serif font-bold text-text-heading mb-3">
+              Article Not Cached Yet
+            </h2>
+            <p className="text-sm text-text-body font-sans mb-6 max-w-md mx-auto">
+              This article hasn't been fetched yet. Run <code className="bg-cream px-2 py-0.5 rounded text-xs font-mono">npm run fetch-articles</code> to cache it, or read the original below.
+            </p>
+            <a href={article.originalUrl} target="_blank" rel="noopener noreferrer">
+              <Button>
+                Read on {article.source} <ExternalLink className="ml-2 w-4 h-4" />
+              </Button>
+            </a>
+          </div>
+        )}
+
+        {cachedContent && !loading && (
+          <article className="bg-white rounded-xl shadow-soft overflow-hidden">
+            <div className="p-8 md:p-12 lg:p-14">
+              {/* Title */}
+              <h1 className="text-2xl md:text-3xl font-serif font-bold text-text-heading mb-3 leading-tight">
+                {article.title}
+              </h1>
+
+              {/* Meta */}
+              <div className="flex items-center gap-3 text-xs text-text-light font-sans mb-6 pb-6 border-b border-gray-100">
+                <span>{article.source}</span>
+                <span>·</span>
+                <span>{article.date}</span>
+                {cachedContent.publishedDate && (
+                  <>
+                    <span>·</span>
+                    <span>{new Date(cachedContent.publishedDate).toLocaleDateString()}</span>
+                  </>
+                )}
+              </div>
+
+              {/* Rendered content */}
+              <div
+                className="article-body prose prose-sm max-w-none
+                  font-sans text-text-body leading-relaxed
+                  [&_h1]:text-xl [&_h1]:font-serif [&_h1]:font-bold [&_h1]:text-text-heading [&_h1]:mt-8 [&_h1]:mb-4
+                  [&_h2]:text-lg [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-text-heading [&_h2]:mt-6 [&_h2]:mb-3
+                  [&_h3]:text-base [&_h3]:font-serif [&_h3]:font-semibold [&_h3]:text-text-heading [&_h3]:mt-5 [&_h3]:mb-2
+                  [&_p]:mb-4 [&_p]:text-sm [&_p]:leading-relaxed
+                  [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2
+                  [&_img]:hidden
+                  [&_figure]:hidden
+                  [&_blockquote]:border-l-4 [&_blockquote]:border-accent/30 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-text-light [&_blockquote]:my-6
+                  [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-4 [&_ul]:space-y-1
+                  [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-4 [&_ol]:space-y-1
+                  [&_li]:text-sm
+                  [&_table]:w-full [&_table]:my-6 [&_table]:text-sm
+                  [&_th]:bg-cream [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold
+                  [&_td]:px-3 [&_td]:py-2 [&_td]:border-b [&_td]:border-gray-100
+                "
+                dangerouslySetInnerHTML={{ __html: cachedContent.content }}
+              />
+
+              {/* Footer */}
+              <div className="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between">
+                <p className="text-xs text-text-light font-sans">
+                  Originally published on {article.source}
+                </p>
+                <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans hover:underline inline-flex items-center">
+                  View Original <ExternalLink className="ml-1 w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </article>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,126 +1,139 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { submitContactForm, type ContactFormData } from '../services/formService';
 
-type FormData = {
-  name: string;
-  email: string;
-  phone: string;
-  subject: string;
-  message: string;
-};
+type FormData = ContactFormData;
 
 export default function Contact() {
   const { register, handleSubmit, formState: { errors }, reset } = useForm<FormData>();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const onSubmit = (data: FormData) => {
-    console.log(data);
-    // Simulate API call
-    setTimeout(() => {
+  const onSubmit = async (data: FormData) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const result = await submitContactForm(data);
+
+    setIsSubmitting(false);
+
+    if (result.success) {
       setIsSubmitted(true);
       reset();
-    }, 1000);
+    } else {
+      setSubmitError(result.message);
+    }
   };
 
   return (
-    <div className="bg-surface min-h-screen">
-       <section className="bg-primary text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-sans mb-4">Contact & Appointments</h1>
-          <p className="text-xl text-primary-light max-w-2xl mx-auto font-serif">
+    <div className="bg-cream min-h-screen">
+      {/* Header — watercolor wash */}
+      <section className="relative overflow-hidden py-16" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-brand/30 via-brand-light/50 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-to-tr from-brand-light/40 via-brand/20 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-brand/15 rounded-full blur-3xl"></div>
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl font-serif font-bold text-text-heading mb-4">Contact & Appointments</h1>
+          <p className="text-lg text-text-body max-w-2xl mx-auto font-sans">
             Reach out to schedule a consultation or ask any questions.
           </p>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           
           {/* Contact Info & Map */}
-          <div className="space-y-8">
-            <Card className="p-8 bg-white">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6 font-sans">Clinic Information</h2>
-                <div className="space-y-6">
+          <div className="space-y-6">
+            <Card className="p-8">
+                <h2 className="text-xl font-serif font-bold text-text-heading mb-6">Clinic Information</h2>
+                <div className="space-y-5">
                     <div className="flex items-start">
-                        <MapPin className="w-6 h-6 text-secondary mr-4 mt-1" />
+                        <MapPin className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
-                            <p className="font-semibold text-gray-900">Location</p>
-                            <p className="text-gray-600">Pokhara, Kaski, Nepal</p>
-                            <p className="text-gray-500 text-sm"></p>
+                            <p className="font-sans font-semibold text-text-heading text-sm">Location</p>
+                            <a href="https://maps.app.goo.gl/VpnYPHY2JMAqmLFr7" target="_blank" className="text-sm text-text-body font-sans"> Shantipath 10, Street no. 10-8.1 , Amarsingh, Kaski </a>
                         </div>
                     </div>
                     <div className="flex items-start">
-                        <Phone className="w-6 h-6 text-secondary mr-4 mt-1" />
+                        <Phone className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
-                            <p className="font-semibold text-gray-900">Phone</p>
-                            <p className="text-gray-600">+977 9800000000</p>
-                            <p className="text-gray-500 text-sm">Sun - Fri, 9am - 5pm</p>
+                            <p className="font-sans font-semibold text-text-heading text-sm">Phone</p>
+                            <a  href="tel:+9779856085995" className="text-sm text-text-body font-sans">+977 9856085995</a>
+                            <p className="text-xs text-text-light font-sans">Sun - Fri, 8:00 AM - 6:00 PM </p>
                         </div>
                     </div>
                     <div className="flex items-start">
-                        <Mail className="w-6 h-6 text-secondary mr-4 mt-1" />
+                        <Mail className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
-                            <p className="font-semibold text-gray-900">Email</p>
-                            <p className="text-gray-600">info@drraviraj.com</p>
+                            <p className="font-sans font-semibold text-text-heading text-sm">Email</p>
+                            <a href="mailto:contact@drraviraj.com" className="text-sm text-text-body font-sans">contact@drraviraj.com</a>
                         </div>
                     </div>
                      <div className="flex items-start">
-                        <Clock className="w-6 h-6 text-secondary mr-4 mt-1" />
+                        <Clock className="w-5 h-5 text-accent mr-4 mt-1 flex-shrink-0" />
                         <div>
-                            <p className="font-semibold text-gray-900">Opening Hours</p>
-                            <p className="text-gray-600">Sunday - Friday: 10:00 AM - 5:00 PM</p>
-                            <p className="text-gray-600">Saturday: Closed</p>
+                            <p className="font-sans font-semibold text-text-heading text-sm">Opening Hours</p>
+                            <p className="text-sm text-text-body font-sans">Sunday - Friday: 8:00 AM - 9:00 AM , 1:00 PM - 2:00 PM , 4:00 PM - 5:30 PM</p>
+                            <p className="text-sm text-text-body font-sans">Saturday: Closed</p>
                         </div>
                     </div>
                 </div>
             </Card>
             
-            {/* Map Placeholder */}
-            <div className="rounded-xl overflow-hidden h-64 shadow-md border border-gray-200 bg-gray-100 flex items-center justify-center relative group">
-                {/* Embed simplistic iframe or image */}
+            {/* Map */}
+            <div className="rounded-xl overflow-hidden h-64 shadow-card bg-gray-100 relative group">
                  <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d112702.3276856037!2d83.91421033281206!3d28.20967073232!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3995937bbf0376ff%3A0xf6cf823b9702c644!2sPokhara!5e0!3m2!1sen!2snp!4v1709400000000!5m2!1sen!2snp" 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3621.3430959114517!2d83.99674447548954!3d28.2059491033243!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399595ad32ca45f5%3A0x321bd3c0d4d907a1!2sIndex%20Speciality%20Clinic!5e1!3m2!1sen!2snp!4v1778233912166!5m2!1sen!2snp" 
                     width="100%" 
                     height="100%" 
                     style={{border:0}} 
                     allowFullScreen={false} 
                     loading="lazy" 
                     referrerPolicy="no-referrer-when-downgrade"
-                    title="Map of Pokhara"
+                    title="Map of Clinic"
                     className="grayscale group-hover:grayscale-0 transition-all duration-500"
                 ></iframe>
             </div>
           </div>
 
           {/* Contact Form */}
-          <Card className="p-8 bg-white h-fit">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2 font-sans">Send a Message</h2>
-            <p className="text-gray-600 mb-6">Fill out the form below and we will get back to you shortly.</p>
+          <Card className="p-8 h-fit">
+            <h2 className="text-xl font-serif font-bold text-text-heading mb-2">Send a Message</h2>
+            <p className="text-sm text-text-body font-sans mb-6">Fill out the form below and we will get back to you shortly.</p>
             
             {isSubmitted ? (
-                <div className="bg-secondary/20 text-primary-dark p-6 rounded-lg text-center animate-in fade-in zoom-in">
-                    <h3 className="font-bold text-xl mb-2">Thank you!</h3>
-                    <p>Your message has been sent successfully. We will contact you soon.</p>
-                    <Button variant="outline" onClick={() => setIsSubmitted(false)} className="mt-4 border-primary text-primary">Send another</Button>
+                <div className="bg-svc-green/50 text-accent p-6 rounded-lg text-center">
+                    <h3 className="font-serif font-bold text-xl mb-2">Thank you!</h3>
+                    <p className="font-sans text-sm">Your message has been sent successfully. We will contact you soon.</p>
+                    <Button variant="outline" onClick={() => setIsSubmitted(false)} className="mt-4 text-sm">Send another</Button>
                 </div>
             ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                {/* Honeypot — hidden from humans, bots auto-fill it */}
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', top: '-9999px', opacity: 0, height: 0, overflow: 'hidden' }}>
+                    <label htmlFor="_hp">Leave this empty</label>
+                    <input {...register("_hp")} type="text" id="_hp" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <label htmlFor="name" className="block text-xs font-sans font-medium text-text-body mb-1">Full Name</label>
                     <input
                     {...register("name", { required: "Name is required" })}
                     type="text"
-                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary px-4 py-2 border"
+                    className="w-full rounded-lg border-gray-200 shadow-sm focus:border-accent focus:ring-accent px-4 py-2.5 border text-sm font-sans"
                     placeholder="Your Name"
                     />
-                    {errors.name && <span className="text-red-500 text-sm">{errors.name.message}</span>}
+                    {errors.name && <span className="text-red-500 text-xs font-sans">{errors.name.message}</span>}
                 </div>
 
                 <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <label htmlFor="email" className="block text-xs font-sans font-medium text-text-body mb-1">Email Address</label>
                     <input
                     {...register("email", { 
                         required: "Email is required",
@@ -130,28 +143,28 @@ export default function Contact() {
                         }
                     })}
                     type="email"
-                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary px-4 py-2 border"
+                    className="w-full rounded-lg border-gray-200 shadow-sm focus:border-accent focus:ring-accent px-4 py-2.5 border text-sm font-sans"
                     placeholder="you@example.com"
                     />
-                    {errors.email && <span className="text-red-500 text-sm">{errors.email.message}</span>}
+                    {errors.email && <span className="text-red-500 text-xs font-sans">{errors.email.message}</span>}
                 </div>
 
                 <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <label htmlFor="phone" className="block text-xs font-sans font-medium text-text-body mb-1">Phone Number</label>
                     <input
                     {...register("phone", { required: "Phone number is required" })}
                     type="tel"
-                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary px-4 py-2 border"
+                    className="w-full rounded-lg border-gray-200 shadow-sm focus:border-accent focus:ring-accent px-4 py-2.5 border text-sm font-sans"
                     placeholder="+977"
                     />
-                    {errors.phone && <span className="text-red-500 text-sm">{errors.phone.message}</span>}
+                    {errors.phone && <span className="text-red-500 text-xs font-sans">{errors.phone.message}</span>}
                 </div>
 
                 <div>
-                    <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                    <label htmlFor="subject" className="block text-xs font-sans font-medium text-text-body mb-1">Subject</label>
                     <select
                     {...register("subject")}
-                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary px-4 py-2 border"
+                    className="w-full rounded-lg border-gray-200 shadow-sm focus:border-accent focus:ring-accent px-4 py-2.5 border text-sm font-sans"
                     >
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Appointment Request">Appointment Request</option>
@@ -161,17 +174,29 @@ export default function Contact() {
                 </div>
 
                 <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                    <label htmlFor="message" className="block text-xs font-sans font-medium text-text-body mb-1">Message</label>
                     <textarea
                     {...register("message", { required: "Message is required" })}
                     rows={4}
-                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary px-4 py-2 border"
+                    className="w-full rounded-lg border-gray-200 shadow-sm focus:border-accent focus:ring-accent px-4 py-2.5 border text-sm font-sans"
                     placeholder="How can we help you?"
                     ></textarea>
-                     {errors.message && <span className="text-red-500 text-sm">{errors.message.message}</span>}
+                     {errors.message && <span className="text-red-500 text-xs font-sans">{errors.message.message}</span>}
                 </div>
 
-                <Button type="submit" fullWidth>Send Message</Button>
+                {submitError && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm font-sans">
+                      {submitError}
+                    </div>
+                )}
+
+                <Button type="submit" fullWidth disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...</>
+                  ) : (
+                    'Send Message'
+                  )}
+                </Button>
                 </form>
             )}
           </Card>

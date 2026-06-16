@@ -1,56 +1,87 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Button } from '../ui/Button';
+import clsx from 'clsx';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Research', path: '/research' },
-    { name: 'Wellness Check-in', path: '/assessment' },
+    { name: 'Toolkit', path: '/selfhelp' },
     { name: 'Contact', path: '/contact' },
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md z-50 border-b border-gray-100">
+    <header 
+      className={clsx(
+        'fixed w-full z-50 transition-all duration-300',
+        isScrolled 
+          ? 'bg-brand shadow-md py-2 border-b border-brand-dark/20' 
+          : 'bg-brand/90 backdrop-blur-sm py-4'
+      )}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex justify-between items-center">
           {/* Logo */}
-          <Link to="/" className="flex flex-col">
-            <span className="font-sans font-bold text-xl text-primary tracking-tight">
-              Dr. Ravi Raj Timasina
-            </span>
-            <span className="text-xs uppercase tracking-wide text-gray-500 font-medium">
-              Consultant Psychiatrist
-            </span>
+          <Link to="/" className="flex items-center space-x-2 group">
+             <div className="bg-accent/10 p-2 rounded-full group-hover:bg-accent/20 transition-colors duration-300">
+                <img src="/favicon.svg" alt="Logo" className="w-5 h-5" />
+             </div>
+             <div>
+                <span className="text-lg md:text-xl font-header font-semibold text-text-heading tracking-tight block leading-none">
+                  Dr. Ravi Raj Timasina
+                </span>
+                <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-header">
+                  Consultant Psychiatrist
+                </span>
+             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-8">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center space-x-8">
             {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  location.pathname === link.path ? 'text-primary' : 'text-gray-600'
-                }`}
+              <Link 
+                key={link.name} 
+                to={link.path} 
+                className={clsx(
+                  "text-sm font-header font-medium transition-colors relative group",
+                  location.pathname === link.path 
+                    ? 'text-accent' 
+                    : 'text-text-body hover:text-accent'
+                )}
               >
                 {link.name}
+                <span className={clsx(
+                  "absolute -bottom-1 left-0 h-0.5 bg-accent transition-all duration-300",
+                  location.pathname === link.path ? 'w-full' : 'w-0 group-hover:w-full'
+                )}></span>
               </Link>
             ))}
             <Link to="/contact">
-              <Button>Book Appointment</Button>
+              <Button variant="outline" className="text-sm px-5 py-2">
+                Book a Consultation
+              </Button>
             </Link>
           </nav>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-gray-600 hover:text-primary transition-colors"
+            className="lg:hidden p-2 text-text-heading hover:text-accent transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -60,22 +91,25 @@ export function Header() {
 
       {/* Mobile Nav */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-gray-100 absolute w-full left-0 animate-in slide-in-from-top-4 fade-in duration-200">
-          <div className="container mx-auto px-4 py-4 flex flex-col space-y-4">
+        <div className="lg:hidden bg-white border-b border-gray-100 absolute w-full left-0 shadow-card animate-in slide-in-from-top-4 fade-in duration-200">
+          <div className="container mx-auto px-4 py-4 flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
-                className={`text-base font-medium py-2 transition-colors ${
-                  location.pathname === link.path ? 'text-primary' : 'text-gray-600'
-                }`}
+                className={clsx(
+                  "text-sm font-header font-medium py-2 transition-colors",
+                  location.pathname === link.path ? 'text-accent bg-accent/5 pl-3 border-l-2 border-accent rounded-r-md' : 'text-text-body'
+                )}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {link.name}
               </Link>
             ))}
             <Link to="/contact" onClick={() => setIsMenuOpen(false)}>
-              <Button fullWidth>Book Appointment</Button>
+              <Button fullWidth variant="outline" className="text-sm">
+                Book a Consultation
+              </Button>
             </Link>
           </div>
         </div>
