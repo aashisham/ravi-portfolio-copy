@@ -3,27 +3,37 @@ import { useForm } from 'react-hook-form';
 import { Mail, Phone, MapPin, Clock, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Turnstile } from '../components/ui/Turnstile';
+import { Seo } from '../components/Seo';
 import { submitContactForm, type ContactFormData } from '../services/formService';
 
 type FormData = ContactFormData;
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
 
 export default function Contact() {
   const { register, handleSubmit, formState: { errors }, reset } = useForm<FormData>();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [token, setToken] = useState('');
 
   const onSubmit = async (data: FormData) => {
+    if (TURNSTILE_SITE_KEY && !token) {
+      setSubmitError('Please complete the verification challenge.');
+      return;
+    }
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const result = await submitContactForm(data);
+    const result = await submitContactForm({ ...data, token });
 
     setIsSubmitting(false);
 
     if (result.success) {
       setIsSubmitted(true);
       reset();
+      setToken('');
     } else {
       setSubmitError(result.message);
     }
@@ -31,6 +41,7 @@ export default function Contact() {
 
   return (
     <div className="bg-cream min-h-screen">
+      <Seo title="Contact & Appointments" path="/contact" description="Book a consultation with Dr. Ravi Raj Timasina in Pokhara, Nepal, or send an enquiry." />
       {/* Header — watercolor wash */}
       <section className="relative overflow-hidden py-16" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
         <div className="absolute inset-0 pointer-events-none">
@@ -183,6 +194,8 @@ export default function Contact() {
                     ></textarea>
                      {errors.message && <span className="text-red-500 text-xs font-sans">{errors.message.message}</span>}
                 </div>
+
+                <Turnstile siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
 
                 {submitError && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm font-sans">

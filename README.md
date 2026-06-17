@@ -1,6 +1,8 @@
 # Dr. Ravi Raj Timasina - Portfolio Website
 
-A modern, responsive portfolio website for Dr. Ravi Raj Timasina, built with React, TypeScript, and Tailwind CSS.
+A modern, responsive website for Dr. Ravi Raj Timasina, built with React, TypeScript and Tailwind CSS, backed by **Supabase** (database, auth, storage, edge functions) with a custom **admin panel** at `/admin`.
+
+> **Backend setup:** full step-by-step instructions (Supabase project, migrations, edge functions, secrets, Turnstile, email) live in **[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md)**. Read that before deploying.
 
 ## 🚀 Getting Started
 
@@ -24,124 +26,93 @@ Follow these steps to set up and run the project locally.
     npm install
     ```
 
-### ▶️ Running the Project
+3.  **Configure environment** — copy `.env.example` to `.env` and fill in the
+    values (Supabase URL/key are required for backend features):
+    ```bash
+    cp .env.example .env
+    ```
 
-To start the development server:
+### 🔑 Environment Variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `VITE_SUPABASE_URL` | yes | Supabase project URL (Project Settings → API) |
+| `VITE_SUPABASE_ANON_KEY` | yes | Supabase anon/public key |
+| `VITE_SITE_URL` | for SEO | Canonical site URL, no trailing slash (used by SEO meta + sitemap) |
+| `VITE_TURNSTILE_SITE_KEY` | optional | Cloudflare Turnstile site key (contact-form spam protection) |
+| `VITE_GOOGLE_SCRIPT_URL` | legacy | Old Google-Sheets contact provider (no longer the default) |
+
+Server-side secrets for the edge functions (`RESEND_API_KEY`, `CLINIC_EMAIL`,
+`FROM_EMAIL`, `TURNSTILE_SECRET_KEY`) are set via `supabase secrets set` — see
+[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md).
+
+### ▶️ Available Scripts
 
 ```bash
-npm run dev
+npm run dev        # start the dev server (http://localhost:5173)
+npm run build      # generate SEO files, type-check, and build to dist/
+npm run gen-seo    # regenerate public/robots.txt + sitemap.xml from VITE_SITE_URL
+npm run preview    # preview the production build locally
+npm run lint       # run ESLint
 ```
 
-> Open your browser and navigate to `http://localhost:5173` to view the site.
-
-### 🏗️ Building for Production
-
-To create an optimized production build:
-
-```bash
-npm run build
-```
-
-The output will be in the `dist` folder, ready for deployment.
+> `gen-seo` runs automatically as part of `npm run build`. Run it manually only
+> if you change `VITE_SITE_URL` and want to refresh the static SEO files without
+> a full build.
 
 ### 📁 Project Structure
 
-- `src/components`: Reusable UI components (Buttons, Cards, Header, Footer).
-- `src/pages`: Individual page components (Home, About, Services, etc.).
-- `src/data`: Shared data (articles, etc.).
-- `src/assets`: Local images and static assets.
-- `public`: Static files like `favicon.svg` and cached article content.
-- `scripts`: Build-time utilities (article fetcher).
+- `src/components` — reusable UI (Buttons, Cards, Header, Footer, `Seo`, `Turnstile`).
+- `src/pages` — public pages (Home, About, Services + detail, Research, Gallery, Article, Contact, WellnessCheck).
+- `src/admin` — the admin panel (`/admin`): auth, layout, and CRUD pages.
+- `src/services/content` — typed data-access for each entity (articles, services, programs, tools, events, videos, testimonials, assessments…).
+- `src/lib` — Supabase client, image upload (WebP), HTML sanitizer.
+- `src/types` — shared content types.
+- `supabase/migrations` — SQL schema, RLS policies, and seed data (run in order).
+- `supabase/functions` — edge functions (`submit-contact`, `send-assessment-result`).
+- `scripts` — build utilities (`gen-seo.mjs`).
+- `public` — static assets, `robots.txt`, `sitemap.xml`, legacy `article-cache/`.
 
-### 📰 Article Embedding System
+### 🗄️ Backend & Admin Panel
 
-This project includes a build-time article embedding system. External articles are fetched and cached locally, so they can be read directly on the site without CORS issues.
+Content, media, leads and assessments are stored in Supabase and managed from
+the **admin panel at `/admin`** (email/password login; public sign-ups are
+disabled, editors are invited). It covers:
 
-**Two types of content:**
+- **Content** — articles/research, services, programs (About sub-pages), tools.
+- **Media** — events with photo galleries, featured homepage photos, YouTube videos.
+- **Homepage CMS** — testimonials and the mood-prompt options.
+- **Relationships** — map tools/services to articles, and events to programs.
+- **Leads (CRM)** — contact submissions and assessment results with a status
+  workflow (New → Need follow-up → Followed up → Closed), remarks and CSV export.
 
-| Type | Behavior |
-|---|---|
-| `type: "research"` | Opens the original URL in a **new tab** (e.g., ResearchGate) |
-| `type: "article"` | Embedded and readable on **your site** at `/articles/<slug>` |
+Public pages read only **published** rows (enforced by Row Level Security). See
+[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md) for the one-time setup.
 
-#### Adding a New Article
+### 📬 Contact Form & Assessments
 
-1. Open `src/data/articles.ts`
-2. Add a new entry to the `articles` array:
+- The **contact form** submits through the `submit-contact` edge function, which
+  verifies Cloudflare Turnstile, stores the row, and emails the clinic.
+- The **GAD-2 screening** (`/selfhelp`) requires consent, then the
+  `send-assessment-result` edge function stores it and emails both the user and
+  the clinic.
 
-```ts
-{
-  title: "Your Custom Title",              // displayed on your site
-  originalUrl: "https://example.com/...",   // external article URL
-  image: raviConference,                   // thumbnail (import at top of file)
-  description: "Brief summary.",
-  source: "Publication Name",
-  date: "2024",
-  type: "article",                         // "article" = embedded, "research" = new tab
-},
-```
+The form layer still uses a modular provider (`src/services/formService.ts`);
+the active provider is `supabaseProvider`.
 
-3. Run the fetch script to cache the article content:
+### 🚀 Deployment (Cloudflare Pages)
 
-```bash
-npm run fetch-articles
-```
-
-4. The article is now readable at `/articles/<auto-generated-slug>`
-
-#### Refetching Articles
-
-To re-fetch all articles (e.g., if the original content changed):
-
-```bash
-npm run fetch-articles -- --force
-```
-
-Cached files are stored in `public/article-cache/` as JSON.
-
-### 📬 Contact Form (Google Sheets)
-
-The contact form uses a modular provider system. By default, submissions are sent to a Google Sheet via Google Apps Script.
-
-#### Setup
-
-1. Create a new [Google Sheet](https://sheets.google.com)
-2. Add headers in Row 1: `Timestamp | Name | Email | Phone | Subject | Message | Source`
-3. Go to **Extensions → Apps Script**
-4. Paste the code from `scripts/google-apps-script.js`
-5. Click **Deploy → New deployment** → Web app → Access: Anyone
-6. Copy the deployment URL
-7. Create a `.env` file in the project root:
-
-```env
-VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec
-```
-
-8. Restart the dev server
-
-#### Switching Providers
-
-The form submission system is modular. To switch providers, edit `src/services/formService.ts`:
-
-```ts
-// Google Sheets (default):
-import { googleSheetsProvider } from './providers/googleSheetsProvider';
-const activeProvider = googleSheetsProvider;
-
-// Console (development):
-import { consoleProvider } from './providers/consoleProvider';
-const activeProvider = consoleProvider;
-```
-
-To add a new provider (e.g., Web3Forms, EmailJS), create a new file in `src/services/providers/` implementing the `FormProvider` interface.
+- Build command `npm run build`, output directory `dist`.
+- Add the `VITE_*` environment variables in Pages settings.
+- `public/_redirects` provides the SPA fallback so deep links resolve.
 
 ### 🛠️ Built With
 
-- [React](https://react.dev/)
-- [Vite](https://vitejs.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Lucide React](https://lucide.dev/) (Icons)
+- [React](https://react.dev/) + [Vite](https://vitejs.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/) · [Lucide React](https://lucide.dev/) (icons)
+- [Supabase](https://supabase.com/) (Postgres, Auth, Storage, Edge Functions)
+- [TipTap](https://tiptap.dev/) (admin rich-text) · [DOMPurify](https://github.com/cure53/DOMPurify) (sanitize)
+- [react-helmet-async](https://github.com/staylor/react-helmet-async) (SEO) · [Resend](https://resend.com/) (email) · [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) (spam protection)
 
 ---
 © 2026 Dr. Ravi Raj Timasina. All rights reserved.

@@ -1,62 +1,51 @@
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Link } from 'react-router-dom';
-import { Brain, Smile, CloudRain, Shield, Activity, HeartPulse } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Brain,
+  Smile,
+  CloudRain,
+  Shield,
+  Activity,
+  HeartPulse,
+  Sparkles,
+  Loader2,
+  type LucideIcon,
+} from 'lucide-react';
+import { getServices } from '../services/content/servicesService';
+import { Seo } from '../components/Seo';
+import type { Service } from '../types/content';
+
+// Map the `icon` column (a lucide icon name) to a component.
+const ICONS: Record<string, LucideIcon> = {
+  Brain,
+  Smile,
+  CloudRain,
+  Shield,
+  Activity,
+  HeartPulse,
+};
+
+// Rotating accent palette so cards keep their watercolor variety without
+// storing presentation in the DB.
+const TINTS = [
+  { tint: 'border-l-[#7FB685]', iconBg: 'bg-svc-green', text: 'text-[#5A8A5E]' },
+  { tint: 'border-l-[#6A98B0]', iconBg: 'bg-svc-blue', text: 'text-[#4A7A8F]' },
+  { tint: 'border-l-[#C4859A]', iconBg: 'bg-svc-pink', text: 'text-[#A0607A]' },
+];
 
 export default function Services() {
-  const services = [
-    {
-      icon: <Brain className="w-7 h-7 text-[#5A8A5E]" />,
-      title: "Anxiety Disorders",
-      description: "Generalized Anxiety, Panic Attacks, Social Anxiety, and Phobias.",
-      details: "We use Cognitive Behavioral Therapy (CBT) combined with medication management to help you regain control and calm.",
-      tint: 'border-l-[#7FB685]',
-      iconBg: 'bg-svc-green',
-    },
-    {
-      icon: <CloudRain className="w-7 h-7 text-[#4A7A8F]" />,
-      title: "Mood Disorders",
-      description: "Depression, Bipolar Disorder, and Dysthymia.",
-      details: "A comprehensive approach involving mood stabilization, psychotherapy, and lifestyle adjustments to restore chemical balance.",
-      tint: 'border-l-[#6A98B0]',
-      iconBg: 'bg-svc-blue',
-    },
-    {
-      icon: <Shield className="w-7 h-7 text-[#A0607A]" />,
-      title: "Trauma & PTSD",
-      description: "Post-Traumatic Stress Disorder and Acute Stress Reactions.",
-      details: "Trauma-informed care focusing on safety, processing, and reintegration using evidence-based techniques.",
-      tint: 'border-l-[#C4859A]',
-      iconBg: 'bg-svc-pink',
-    },
-    {
-      icon: <HeartPulse className="w-7 h-7 text-[#5A8A5E]" />,
-      title: "Psychosomatic Disorders",
-      description: "Physical symptoms caused or aggravated by mental factors.",
-      details: "Bridging the mind-body connection to treat unexplained physical pain, headaches, and gut issues linked to stress.",
-      tint: 'border-l-[#7FB685]',
-      iconBg: 'bg-svc-green',
-    },
-     {
-      icon: <Activity className="w-7 h-7 text-[#4A7A8F]" />,
-      title: "De-addiction",
-      description: "Alcohol, Nicotine, and other substance dependencies.",
-      details: "Detoxification support, counseling for relapse prevention, and family therapy to build a supportive recovery environment.",
-      tint: 'border-l-[#6A98B0]',
-      iconBg: 'bg-svc-blue',
-    },
-       {
-      icon: <Smile className="w-7 h-7 text-[#A0607A]" />,
-      title: "Child & Adolescent Psychiatry",
-      description: "ADHD, Autism Spectrum inputs, and behavioral issues.",
-      details: "Specialized assessment and gentle interventions to support the developmental needs of children and teenagers.",
-      tint: 'border-l-[#C4859A]',
-      iconBg: 'bg-svc-pink',
-    },
-  ];
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getServices().then((s) => { setServices(s); setLoading(false); });
+  }, []);
 
   return (
     <div className="bg-cream min-h-screen pb-20">
+      <Seo title="Clinical Services" path="/services" description="Expert diagnosis and treatment for anxiety, mood disorders, trauma & PTSD, psychosomatic disorders, de-addiction, and child & adolescent psychiatry." />
       {/* Header — watercolor wash */}
       <section className="relative overflow-hidden py-16" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
         <div className="absolute inset-0 pointer-events-none">
@@ -73,20 +62,29 @@ export default function Services() {
       </section>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {loading && (
+          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-accent animate-spin" /></div>
+        )}
+        {!loading && services.length === 0 && (
+          <p className="text-center text-text-light font-sans py-10">Services are being updated. Please check back soon.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service, index) => (
-            <Card key={index} hoverEffect className={`h-full flex flex-col p-6 border-l-4 ${service.tint}`}>
-              <div className={`w-12 h-12 ${service.iconBg} rounded-full flex items-center justify-center mb-4`}>
-                {service.icon}
-              </div>
-              <h3 className="text-lg font-serif font-bold text-text-heading mb-2">{service.title}</h3>
-              <p className="text-sm text-text-body font-sans font-medium mb-1">{service.description}</p>
-              <p className="text-xs text-text-light font-sans leading-relaxed mb-5 flex-grow">{service.details}</p>
-              <Link to="/contact">
-                  <Button variant="outline" fullWidth className="text-sm">Book Consultation</Button>
-              </Link>
-            </Card>
-          ))}
+          {services.map((service, index) => {
+            const palette = TINTS[index % TINTS.length];
+            const Icon = (service.icon && ICONS[service.icon]) || Sparkles;
+            return (
+              <Card key={service.id} hoverEffect className={`h-full flex flex-col p-6 border-l-4 ${palette.tint}`}>
+                <div className={`w-12 h-12 ${palette.iconBg} rounded-full flex items-center justify-center mb-4`}>
+                  <Icon className={`w-7 h-7 ${palette.text}`} />
+                </div>
+                <h3 className="text-lg font-serif font-bold text-text-heading mb-2">{service.title}</h3>
+                <p className="text-sm text-text-body font-sans font-medium mb-5 flex-grow">{service.summary}</p>
+                <Link to={`/services/${service.slug}`}>
+                  <Button variant="outline" fullWidth className="text-sm">Learn More</Button>
+                </Link>
+              </Card>
+            );
+          })}
         </div>
       </div>
 
