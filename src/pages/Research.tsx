@@ -1,15 +1,28 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { ExternalLink, BookOpen, ArrowRight } from 'lucide-react';
-import { articles as allArticles, toSlug } from '../data/articles';
+import { ExternalLink, BookOpen, ArrowRight, Loader2 } from 'lucide-react';
+import { getArticles } from '../services/content/articlesService';
+import { Seo } from '../components/Seo';
+import type { Article } from '../types/content';
 
 export default function Research() {
-  const researchPapers = allArticles.filter((a) => a.type === 'research');
-  const communityArticles = allArticles.filter((a) => a.type === 'article');
+  const [researchPapers, setResearchPapers] = useState<Article[]>([]);
+  const [communityArticles, setCommunityArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([getArticles('research'), getArticles('article')]).then(([r, a]) => {
+      setResearchPapers(r);
+      setCommunityArticles(a);
+      setLoading(false);
+    });
+  }, []);
 
   return (
     <div className="bg-cream min-h-screen pb-20">
+      <Seo title="Research & Articles" path="/research" description="Published research and public writing on mental health by Dr. Ravi Raj Timasina." />
       {/* Header — watercolor wash */}
       <section className="relative overflow-hidden py-16" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
         <div className="absolute inset-0 pointer-events-none">
@@ -47,7 +60,12 @@ export default function Research() {
              </div>
         </Card>
 
+        {loading && (
+          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-accent animate-spin" /></div>
+        )}
+
         {/* Research Papers Section */}
+        {!loading && researchPapers.length > 0 && (
         <div className="mb-16">
             <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-accent pl-4">Published Research</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -62,7 +80,7 @@ export default function Research() {
                 <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{paper.title}</h3>
                 <p className="text-xs font-sans font-medium text-sage-dark mb-3">{paper.source}</p>
                 <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{paper.description}</p>
-                <a href={paper.originalUrl} target="_blank" rel="noopener noreferrer">
+                <a href={paper.original_url ?? '#'} target="_blank" rel="noopener noreferrer">
                     <Button variant="outline" fullWidth className="text-sm group">
                         Read on {paper.source} <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
@@ -71,8 +89,10 @@ export default function Research() {
             ))}
             </div>
         </div>
+        )}
 
         {/* Articles & Community Section */}
+        {!loading && communityArticles.length > 0 && (
         <div>
             <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-sage pl-4">Articles & Community</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -87,7 +107,7 @@ export default function Research() {
                 <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{article.title}</h3>
                 <p className="text-xs font-sans font-medium text-sage-dark mb-3">{article.source}</p>
                 <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{article.description}</p>
-                <Link to={`/articles/${toSlug(article.title)}`}>
+                <Link to={`/articles/${article.slug}`}>
                     <Button variant="outline" fullWidth className="text-sm group">
                         Read More <ArrowRight size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
@@ -96,6 +116,11 @@ export default function Research() {
             ))}
             </div>
         </div>
+        )}
+
+        {!loading && researchPapers.length === 0 && communityArticles.length === 0 && (
+          <p className="text-center text-text-light font-sans py-10">No publications yet. Check back soon.</p>
+        )}
 
       </div>
     </div>

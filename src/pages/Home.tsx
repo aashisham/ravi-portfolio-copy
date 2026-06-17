@@ -2,11 +2,14 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Brain, CloudRain, Shield, HeartPulse, Activity, Smile, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { articles as allArticles, toSlug } from '../data/articles';
+import { getArticles } from '../services/content/articlesService';
+import { getVideos } from '../services/content/videosService';
+import { getFeaturedPhotos } from '../services/content/eventsService';
+import { getTestimonials, getMoodOptions } from '../services/content/miscContentService';
+import { Seo, physicianJsonLd } from '../components/Seo';
+import type { Article, Video, Testimonial, MoodOption } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
-import raviConferenceFull from '../assets/ravi_conference_full.jpg';
-import hospitalBg from '../assets/hospital_bg.avif';
 
 export default function Home() {
   // ─── Emoji landing state ───
@@ -31,54 +34,61 @@ export default function Home() {
     }, 1800);
   };
 
-  const emojis = [
-    { emoji: '😢', label: 'Sad', response: "It's okay to feel this way. You're not alone — we're here to help." },
-    { emoji: '😟', label: 'Down', response: "We hear you. Taking the first step matters, and you've already done that." },
-    { emoji: '😐', label: 'Neutral', response: "Every day is a new start. Let's make today a little brighter together." },
-    { emoji: '🙂', label: 'Good', response: "That's wonderful! Let's keep that positive energy going." },
-    { emoji: '😄', label: 'Great', response: "Amazing! Your happiness inspires us. Keep shining!" },
-  ];
+  const [emojis, setEmojis] = useState<MoodOption[]>([]);
+  useEffect(() => {
+    getMoodOptions().then(setEmojis);
+  }, []);
 
-  // ─── Article carousel (2-up, from shared data) ───
+  // ─── Article carousel (2-up, from the backend) ───
+  const [allArticles, setAllArticles] = useState<Article[]>([]);
   const [articlePage, setArticlePage] = useState(0);
   const articlesPerPage = 2;
-  const totalArticlePages = Math.ceil(allArticles.length / articlesPerPage);
+  const totalArticlePages = Math.max(1, Math.ceil(allArticles.length / articlesPerPage));
+
+  useEffect(() => {
+    getArticles().then(setAllArticles);
+  }, []);
   const nextArticlePage = () => setArticlePage((p) => (p + 1) % totalArticlePages);
   const prevArticlePage = () => setArticlePage((p) => (p - 1 + totalArticlePages) % totalArticlePages);
 
   // ─── Testimonials (auto-rotate every 5.5s) ───
   const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const testimonials = [
-    { quote: "Dr. Timasina provided me with compassionate and effective care that has changed my life for the better. His understanding of my condition was truly remarkable.", author: "Patient from Pokhara" },
-    { quote: "After years of struggling with anxiety, Dr. Ravi helped me find the right combination of therapy and medication. I finally feel like myself again.", author: "Anonymous Patient" },
-    { quote: "The level of care and personal attention I received was outstanding. Dr. Timasina truly listens and creates a safe space for healing.", author: "Patient from Kathmandu" },
-  ];
-  const nextTestimonial = useCallback(() => setTestimonialIndex((p) => (p + 1) % testimonials.length), [testimonials.length]);
-  const prevTestimonial = () => setTestimonialIndex((p) => (p - 1 + testimonials.length) % testimonials.length);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  useEffect(() => {
+    getTestimonials().then(setTestimonials);
+  }, []);
+  const nextTestimonial = useCallback(
+    () => setTestimonialIndex((p) => (testimonials.length ? (p + 1) % testimonials.length : 0)),
+    [testimonials.length]
+  );
+  const prevTestimonial = () =>
+    setTestimonialIndex((p) => (testimonials.length ? (p - 1 + testimonials.length) % testimonials.length : 0));
 
   useEffect(() => {
+    if (testimonials.length <= 1) return;
     const timer = setInterval(nextTestimonial, 5500);
     return () => clearInterval(timer);
-  }, [nextTestimonial]);
+  }, [nextTestimonial, testimonials.length]);
 
-  // ─── Photo gallery: single-row strip, auto-slides right-to-left ───
+  // ─── Photo gallery: featured event photos from the backend ───
   const [galleryOffset, setGalleryOffset] = useState(0);
-  const photos = [
-    { src: raviConference, caption: 'International Epilepsy Conference 2019' },
-    { src: raviConferenceFull, caption: 'Community Mental Health Workshop' },
-    // { src: hospitalBg, caption: 'Clinical Practice in Pokhara' },
-    { src: raviPortrait, caption: 'Dr. Ravi Raj Timasina' },
-    { src: raviConference, caption: 'Mental Health Awareness Program' },
-    { src: raviConferenceFull, caption: 'Academic Collaboration Event' },
-  ];
+  const [photos, setPhotos] = useState<{ src: string; caption: string }[]>([]);
+
+  useEffect(() => {
+    getFeaturedPhotos().then((ps) =>
+      setPhotos(ps.map((p) => ({ src: p.image_url, caption: p.caption || p.event_title || '' })))
+    );
+  }, []);
+
   const advanceGallery = useCallback(() => {
-    setGalleryOffset((p) => (p + 1) % photos.length);
+    setGalleryOffset((p) => (photos.length ? (p + 1) % photos.length : 0));
   }, [photos.length]);
 
   useEffect(() => {
+    if (photos.length <= 4) return; // nothing to rotate
     const timer = setInterval(advanceGallery, 3500);
     return () => clearInterval(timer);
-  }, [advanceGallery]);
+  }, [advanceGallery, photos.length]);
 
   // ─── Services (trimmed) ───
   const services = [
@@ -90,20 +100,22 @@ export default function Home() {
     { icon: <Smile className="w-7 h-7" />, title: "Child & Adolescent Psychiatry", summary: "ADHD, autism spectrum, and behavioral support for youth.", bg: 'bg-[#F5E2E8]', iconColor: 'text-[#A0607A]' },
   ];
 
-  // ─── Videos ───
-  const videos = [
-    { id: 'dQw4w9WgXcQ', title: 'Understanding Anxiety — Expert Insights' },
-    { id: 'dQw4w9WgXcQ', title: 'Mental Health Awareness Talk' },
-    { id: 'dQw4w9WgXcQ', title: 'Managing Stress in Daily Life' },
-  ];
+  // ─── Videos (backend-managed) ───
+  const [videos, setVideos] = useState<Video[]>([]);
+  useEffect(() => {
+    getVideos().then(setVideos);
+  }, []);
 
-  // Build visible gallery images (4 at a time, wrapping)
-  const visiblePhotos = Array.from({ length: 4 }, (_, i) => photos[(galleryOffset + i) % photos.length]);
+  // Build visible gallery images (up to 4 at a time, wrapping)
+  const visiblePhotos = photos.length
+    ? Array.from({ length: Math.min(4, photos.length) }, (_, i) => photos[(galleryOffset + i) % photos.length])
+    : [];
 
   return (
     <>
+      <Seo path="/" jsonLd={physicianJsonLd} />
       {/* ─── Emoji Landing Overlay (covers header/footer) ─── */}
-      {showEmoji && (
+      {showEmoji && emojis.length > 0 && (
         <div
           className={`fixed inset-0 z-[100] flex items-center justify-center bg-cream transition-all duration-600 ${
             dissolving ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
@@ -132,7 +144,7 @@ export default function Home() {
                 <p className="text-text-body font-sans mb-10 text-sm">Your well-being matters to us. Let us know how you're doing.</p>
                 <div className="flex justify-center gap-4 md:gap-6">
                   {emojis.map((e) => (
-                    <button key={e.label} onClick={() => handleEmoji(e.label, e.response)} className="flex flex-col items-center gap-2 group">
+                    <button key={e.id} onClick={() => handleEmoji(e.label, e.response)} className="flex flex-col items-center gap-2 group">
                       <span className="text-4xl md:text-5xl transition-transform duration-200 group-hover:scale-125 group-hover:-translate-y-1">{e.emoji}</span>
                       <span className="text-[10px] text-text-light font-sans opacity-0 group-hover:opacity-100 transition-opacity">{e.label}</span>
                     </button>
@@ -253,18 +265,18 @@ export default function Home() {
                     {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => (
                       <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row">
                         <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
-                          <img src={article.image} alt={article.title} className="w-full h-full object-cover" />
+                          <img src={article.image ?? raviConference} alt={article.title} className="w-full h-full object-cover" />
                         </div>
                         <div className="p-5 flex flex-col justify-center">
                           <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
                           <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{article.description}</p>
                           <p className="text-[10px] text-text-light font-sans mb-2">{article.source} · {article.date}</p>
                           {article.type === 'research' ? (
-                            <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                            <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
                               Read More <ArrowRight className="ml-1 w-3 h-3" />
                             </a>
                           ) : (
-                            <Link to={`/articles/${toSlug(article.title)}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                            <Link to={`/articles/${article.slug}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
                               Read More <ArrowRight className="ml-1 w-3 h-3" />
                             </Link>
                           )}
@@ -286,6 +298,7 @@ export default function Home() {
       </section>
 
       {/* ═══════ VIDEOS (white bg) ═══════ */}
+      {videos.length > 0 && (
       <section className="py-12 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-6">
@@ -293,10 +306,10 @@ export default function Home() {
             <h2 className="text-2xl font-serif font-bold text-text-heading">Videos</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {videos.map((video, i) => (
-              <div key={i} className="bg-cream rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow">
+            {videos.map((video) => (
+              <div key={video.id} className="bg-cream rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow">
                 <div className="aspect-video">
-                  <iframe src={`https://www.youtube.com/embed/${video.id}`} title={video.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full border-0" />
+                  <iframe src={`https://www.youtube.com/embed/${video.youtube_id}`} title={video.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full border-0" />
                 </div>
                 <div className="p-3">
                   <h3 className="text-sm font-serif font-bold text-text-heading line-clamp-1">{video.title}</h3>
@@ -306,13 +319,20 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════ SOCIAL EVENTS GALLERY (single row, auto-sliding) ═══════ */}
+      {photos.length > 0 && (
       <section className="py-12 bg-brand/5">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 mb-6">
-            <Camera className="w-5 h-5 text-accent" />
-            <h2 className="text-2xl font-serif font-bold text-text-heading">Social Events</h2>
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <div className="flex items-center gap-3">
+              <Camera className="w-5 h-5 text-accent" />
+              <h2 className="text-2xl font-serif font-bold text-text-heading">Social Events</h2>
+            </div>
+            <Link to="/gallery" className="text-sm text-accent font-sans font-medium hover:underline inline-flex items-center">
+              View Gallery <ArrowRight className="ml-1 w-4 h-4" />
+            </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {visiblePhotos.map((photo, i) => (
@@ -325,15 +345,19 @@ export default function Home() {
             ))}
           </div>
           {/* Dots */}
+          {photos.length > 4 && (
           <div className="flex justify-center gap-1.5 mt-4">
             {photos.map((_, i) => (
               <button key={i} onClick={() => setGalleryOffset(i)} aria-label={`Go to gallery slide ${i + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${galleryOffset === i ? 'bg-accent w-5' : 'bg-gray-300 hover:bg-gray-400'}`} />
             ))}
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* ═══════ TESTIMONIALS (brand gradient wash) ═══════ */}
+      {testimonials.length > 0 && (
       <section className="py-14" style={{ background: 'linear-gradient(135deg, #FDF9FD 0%, #F8EEF8 50%, #FDF9FD 100%)' }}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto text-center">
@@ -345,7 +369,7 @@ export default function Home() {
                   <p className="text-lg md:text-xl font-serif italic text-text-heading leading-relaxed mb-4">
                     {t.quote}
                   </p>
-                  <p className="text-sm text-text-body font-sans">— {t.author}</p>
+                  <p className="text-sm text-text-body font-sans">— {t.author}{t.location ? `, ${t.location}` : ''}</p>
                 </div>
               ))}
             </div>
@@ -368,6 +392,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════ WELLNESS CHECK-IN CTA (white bg) ═══════ */}
       <section className="py-12 bg-white">

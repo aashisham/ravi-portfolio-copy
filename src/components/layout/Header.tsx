@@ -22,6 +22,7 @@ export function Header() {
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
     { name: 'Research', path: '/research' },
+    { name: 'Gallery', path: '/gallery' },
     { name: 'Toolkit', path: '/selfhelp' },
     { name: 'Contact', path: '/contact' },
   ];

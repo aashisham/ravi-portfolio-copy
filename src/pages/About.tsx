@@ -1,8 +1,19 @@
 import { Card } from '../components/ui/Card';
-import { Award, BookOpen, Users, Heart } from 'lucide-react';
+import { Award, BookOpen, Users, Heart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import raviConferenceFull from '../assets/ravi_conference_full.jpg';
+import { getPrograms } from '../services/content/programsService';
+import { Seo } from '../components/Seo';
+import type { Program } from '../types/content';
 
 export default function About() {
+  const [programs, setPrograms] = useState<Program[]>([]);
+
+  useEffect(() => {
+    getPrograms().then(setPrograms);
+  }, []);
+
   const experiences = [
     {
       year: 'Current',
@@ -28,6 +39,7 @@ export default function About() {
 
   return (
     <div className="bg-cream min-h-screen">
+      <Seo title="About" path="/about" description="Dr. Ravi Raj Timasina — consultant psychiatrist in Pokhara. Philosophy, experience, and community mental-health work." />
       {/* Header — watercolor wash */}
       <section className="relative overflow-hidden py-20" style={{ background: 'linear-gradient(135deg, #FCF5FC 0%, #F8EEF8 40%, #FCF5FC 70%, #F8EEF8 100%)' }}>
         <div className="absolute inset-0 pointer-events-none">
@@ -126,18 +138,17 @@ export default function About() {
                    Healing doesn't just happen within four walls. I am actively involved in community mental health awareness, schools workshops, and corporate wellness programs to build a more resilient society.
                </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Card className="p-6 text-center">
-                        <div className="font-serif font-bold text-accent mb-2">School Programs</div>
-                        <p className="text-sm text-text-body font-sans">Educating students on stress and emotional regulation.</p>
-                    </Card>
-                     <Card className="p-6 text-center">
-                        <div className="font-serif font-bold text-accent mb-2">Corporate Workshops</div>
-                        <p className="text-sm text-text-body font-sans">Managing workplace stress and burnout.</p>
-                    </Card>
-                     <Card className="p-6 text-center">
-                        <div className="font-serif font-bold text-accent mb-2">Public Talks</div>
-                        <p className="text-sm text-text-body font-sans">Destigmatizing mental illness in Nepal.</p>
-                    </Card>
+                    {programs.map((program) => (
+                      <Link key={program.id} to={`/about/${program.slug}`} className="group">
+                        <Card hoverEffect className="p-6 text-center h-full flex flex-col">
+                          <div className="font-serif font-bold text-accent mb-2">{program.title}</div>
+                          <p className="text-sm text-text-body font-sans flex-grow">{program.summary}</p>
+                          <span className="text-xs text-accent font-sans font-medium mt-4 inline-flex items-center justify-center group-hover:underline">
+                            Learn More <ArrowRight className="ml-1 w-3 h-3" />
+                          </span>
+                        </Card>
+                      </Link>
+                    ))}
                 </div>
            </div>
        </section>

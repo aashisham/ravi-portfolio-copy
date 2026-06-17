@@ -1,8 +1,12 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Loader2, AlertCircle, ClipboardCheck, Stethoscope } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { getArticleBySlug, toSlug } from '../data/articles';
+import { getArticleBySlug, getArticleRelations } from '../services/content/articlesService';
+import type { Article, Tool, Service } from '../types/content';
+import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { sanitizeHtml } from '../lib/sanitize';
+import { Seo } from '../components/Seo';
 
 interface CachedArticle {
   title: string;
@@ -16,34 +20,67 @@ interface CachedArticle {
 
 export default function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
-  const article = slug ? getArticleBySlug(slug) : undefined;
-  const [cachedContent, setCachedContent] = useState<CachedArticle | null>(null);
+  const [article, setArticle] = useState<Article | null>(null);
+  // Rendered HTML — from the DB `body`, or the legacy cache file as fallback.
+  const [bodyHtml, setBodyHtml] = useState<string | null>(null);
+  const [publishedDate, setPublishedDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [relatedTools, setRelatedTools] = useState<Tool[]>([]);
+  const [relatedServices, setRelatedServices] = useState<Service[]>([]);
 
   useEffect(() => {
-    if (!slug || !article) return;
+    if (!slug) return;
+    let cancelled = false;
 
     setLoading(true);
     setError(null);
+    setNotFound(false);
 
-    fetch(`/article-cache/${slug}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error('not-cached');
-        return res.json();
-      })
-      .then((data: CachedArticle) => {
-        setCachedContent(data);
+    getArticleBySlug(slug).then(async (found) => {
+      if (cancelled) return;
+      if (!found) {
+        setNotFound(true);
         setLoading(false);
-      })
-      .catch(() => {
-        setError('not-cached');
-        setLoading(false);
+        return;
+      }
+      setArticle(found);
+      getArticleRelations(found.id).then(({ tools, services }) => {
+        if (cancelled) return;
+        setRelatedTools(tools);
+        setRelatedServices(services);
       });
-  }, [slug, article]);
+
+      // Prefer the DB body (authored in admin).
+      if (found.body && found.body.trim()) {
+        setBodyHtml(found.body);
+        setLoading(false);
+        return;
+      }
+
+      // Fallback: legacy cached JSON in /public/article-cache.
+      try {
+        const res = await fetch(`/article-cache/${slug}.json`);
+        if (!res.ok) throw new Error('not-cached');
+        const data: CachedArticle = await res.json();
+        if (cancelled) return;
+        setBodyHtml(data.content);
+        setPublishedDate(data.publishedDate || null);
+      } catch {
+        if (!cancelled) setError('not-cached');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   // ─── 404: Article not found in data ───
-  if (!article) {
+  if (notFound || (!loading && !article)) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center bg-cream text-center px-4">
         <h1 className="text-4xl font-serif font-bold text-text-heading mb-4">Article Not Found</h1>
@@ -57,8 +94,25 @@ export default function ArticlePage() {
     );
   }
 
+  // ─── Still resolving the article record ───
+  if (!article) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-cream">
+        <Loader2 className="w-8 h-8 text-accent animate-spin mb-3" />
+        <p className="text-sm text-text-body font-sans">Loading article...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-cream min-h-screen">
+      <Seo
+        title={article.title}
+        path={`/articles/${article.slug}`}
+        description={article.description || undefined}
+        image={article.image || undefined}
+        type="article"
+      />
       {/* ─── Sticky Article Header ─── */}
       <div className="bg-white border-b border-gray-200 sticky top-[64px] z-30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3">
@@ -79,7 +133,7 @@ export default function ArticlePage() {
                 </p>
               </div>
             </div>
-            <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className="flex-shrink-0">
+            <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="flex-shrink-0">
               <Button variant="outline" className="text-xs px-3 py-1.5">
                 View Original <ExternalLink className="ml-1.5 w-3 h-3" />
               </Button>
@@ -101,12 +155,12 @@ export default function ArticlePage() {
           <div className="bg-white rounded-xl p-8 shadow-soft text-center">
             <AlertCircle className="w-10 h-10 text-accent/50 mx-auto mb-4" />
             <h2 className="text-xl font-serif font-bold text-text-heading mb-3">
-              Article Not Cached Yet
+              Full Article Not Available Yet
             </h2>
             <p className="text-sm text-text-body font-sans mb-6 max-w-md mx-auto">
-              This article hasn't been fetched yet. Run <code className="bg-cream px-2 py-0.5 rounded text-xs font-mono">npm run fetch-articles</code> to cache it, or read the original below.
+              The full text for this article hasn't been added yet. You can read the original at the source below.
             </p>
-            <a href={article.originalUrl} target="_blank" rel="noopener noreferrer">
+            <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer">
               <Button>
                 Read on {article.source} <ExternalLink className="ml-2 w-4 h-4" />
               </Button>
@@ -114,7 +168,7 @@ export default function ArticlePage() {
           </div>
         )}
 
-        {cachedContent && !loading && (
+        {bodyHtml && !loading && (
           <article className="bg-white rounded-xl shadow-soft overflow-hidden">
             <div className="p-8 md:p-12 lg:p-14">
               {/* Title */}
@@ -127,10 +181,10 @@ export default function ArticlePage() {
                 <span>{article.source}</span>
                 <span>·</span>
                 <span>{article.date}</span>
-                {cachedContent.publishedDate && (
+                {publishedDate && (
                   <>
                     <span>·</span>
-                    <span>{new Date(cachedContent.publishedDate).toLocaleDateString()}</span>
+                    <span>{new Date(publishedDate).toLocaleDateString()}</span>
                   </>
                 )}
               </div>
@@ -154,7 +208,7 @@ export default function ArticlePage() {
                   [&_th]:bg-cream [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold
                   [&_td]:px-3 [&_td]:py-2 [&_td]:border-b [&_td]:border-gray-100
                 "
-                dangerouslySetInnerHTML={{ __html: cachedContent.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(bodyHtml) }}
               />
 
               {/* Footer */}
@@ -162,12 +216,59 @@ export default function ArticlePage() {
                 <p className="text-xs text-text-light font-sans">
                   Originally published on {article.source}
                 </p>
-                <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans hover:underline inline-flex items-center">
+                <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans hover:underline inline-flex items-center">
                   View Original <ExternalLink className="ml-1 w-3 h-3" />
                 </a>
               </div>
             </div>
           </article>
+        )}
+
+        {/* Related services & tools — CTAs mapped in the admin panel */}
+        {!loading && (relatedServices.length > 0 || relatedTools.length > 0) && (
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {relatedServices.length > 0 && (
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Stethoscope className="w-5 h-5 text-accent" />
+                  <h2 className="text-base font-serif font-bold text-text-heading">Related Services</h2>
+                </div>
+                <div className="space-y-3">
+                  {relatedServices.map((s) => (
+                    <Link key={s.id} to={`/services/${s.slug}`} className="block group">
+                      <p className="text-sm font-serif font-bold text-text-heading group-hover:text-accent transition-colors">{s.title}</p>
+                      {s.summary && <p className="text-xs text-text-body font-sans line-clamp-2">{s.summary}</p>}
+                    </Link>
+                  ))}
+                </div>
+                <Link to="/contact" className="inline-block mt-5">
+                  <Button className="text-sm">Book a Consultation <ArrowRight className="ml-2 w-4 h-4" /></Button>
+                </Link>
+              </Card>
+            )}
+
+            {relatedTools.length > 0 && (
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <ClipboardCheck className="w-5 h-5 text-accent" />
+                  <h2 className="text-base font-serif font-bold text-text-heading">Helpful Tools</h2>
+                </div>
+                <div className="space-y-3">
+                  {relatedTools.map((t) => (
+                    <div key={t.id}>
+                      <p className="text-sm font-serif font-bold text-text-heading">{t.title}</p>
+                      {t.description && <p className="text-xs text-text-body font-sans line-clamp-2 mb-1">{t.description}</p>}
+                      {t.route && (
+                        <Link to={t.route} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                          Try it <ArrowRight className="ml-1 w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+          </div>
         )}
       </div>
     </div>

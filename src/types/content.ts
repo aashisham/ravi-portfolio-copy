@@ -1,0 +1,152 @@
+/**
+ * Shared content types — mirror the Supabase tables (snake_case columns
+ * are mapped to camelCase here where it reads better; services do the
+ * mapping). Keep these in sync with supabase/migrations/0001_init_schema.sql.
+ */
+
+export interface Service {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  body: string | null;
+  hero_image: string | null;
+  icon: string | null;
+  sort_order: number;
+  published: boolean;
+}
+
+export interface Program {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  body: string | null;
+  image: string | null;
+  sort_order: number;
+  published: boolean;
+}
+
+export type ArticleType = 'article' | 'research';
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  body: string | null;
+  image: string | null;
+  description: string | null;
+  source: string | null;
+  date: string | null;
+  type: ArticleType;
+  original_url: string | null;
+  tags: string[];
+  published: boolean;
+}
+
+export interface Tool {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  route: string | null;
+  tags: string[];
+  sort_order: number;
+  published: boolean;
+}
+
+export interface EventPhoto {
+  id: string;
+  event_id: string;
+  image_url: string;
+  caption: string | null;
+  sort_order: number;
+  featured: boolean;
+}
+
+export interface Video {
+  id: string;
+  title: string;
+  youtube_id: string;
+  description: string | null;
+  featured: boolean;
+  sort_order: number;
+  published: boolean;
+}
+
+/** A featured photo joined with its event title, for the homepage strip. */
+export interface FeaturedPhoto extends EventPhoto {
+  event_title?: string;
+}
+
+export interface EventItem {
+  id: string;
+  title: string;
+  event_date: string | null;
+  description: string | null;
+  sort_order: number;
+  published: boolean;
+  photos?: EventPhoto[];
+}
+
+export type LeadStatus = 'new' | 'need_follow_up' | 'followed_up' | 'closed';
+
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  new: 'New',
+  need_follow_up: 'Need follow-up',
+  followed_up: 'Followed up',
+  closed: 'Closed',
+};
+
+export interface ContactSubmission {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  subject: string | null;
+  message: string | null;
+  read: boolean;
+  status: LeadStatus;
+  remarks: string | null;
+  follow_up_date: string | null;
+  created_at: string;
+}
+
+export interface AssessmentResult {
+  id: string;
+  tool_slug: string;
+  email: string | null;
+  age: number | null;
+  answers: Record<string, unknown>;
+  score: number | null;
+  risk_level: string | null;
+  status: LeadStatus;
+  remarks: string | null;
+  created_at: string;
+}
+
+export interface Testimonial {
+  id: string;
+  quote: string;
+  author: string;
+  location: string | null;
+  sort_order: number;
+  published: boolean;
+}
+
+export interface MoodOption {
+  id: string;
+  emoji: string;
+  label: string;
+  response: string;
+  sort_order: number;
+  published: boolean;
+}
+
+/** Convert a title to a URL-safe slug (kept identical to the old data layer). */
+export function toSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}

@@ -20,6 +20,7 @@ export interface ContactFormData {
   subject: string;
   message: string;
   _hp?: string; // honeypot — hidden field for bot detection
+  token?: string; // Cloudflare Turnstile token (verified server-side)
 }
 
 export interface FormSubmitResult {
@@ -34,9 +35,9 @@ export interface FormProvider {
 
 // ─── Active Provider ───
 // Change this import to switch providers:
-import { googleSheetsProvider } from './providers/googleSheetsProvider';
+import { supabaseProvider } from './providers/supabaseProvider';
 
-const activeProvider: FormProvider = googleSheetsProvider;
+const activeProvider: FormProvider = supabaseProvider;
 
 /**
  * Submit contact form data using the active provider.
