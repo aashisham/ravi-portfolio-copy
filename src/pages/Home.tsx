@@ -140,7 +140,7 @@ export default function Home() {
           <div className="text-center relative z-10 px-4 max-w-lg mx-auto">
             {!emojiResponse ? (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-text-heading mb-3">How are you feeling today?</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-accent mb-3">How are you feeling today?</h2>
                 <p className="text-text-body font-sans mb-10 text-sm">Your well-being matters to us. Let us know how you're doing.</p>
                 <div className="flex justify-center gap-4 md:gap-6">
                   {emojis.map((e) => (
@@ -173,7 +173,7 @@ export default function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             <div className="lg:w-1/2 space-y-5">
-              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-serif font-bold leading-tight text-text-heading">
+              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-serif font-bold leading-tight text-accent">
                 Dr. Ravi Raj Timasina
               </h1>
               <p className="text-lg text-text-body font-serif italic">Consultant Psychiatrist</p>
@@ -211,7 +211,7 @@ export default function Home() {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-serif font-bold text-text-heading mb-2">Clinical Services</h2>
+            <h2 className="text-3xl font-serif font-bold text-accent mb-2">Clinical Services</h2>
             <p className="text-text-body font-sans text-sm max-w-xl mx-auto">
               Expert diagnosis and treatment for a wide range of mental health conditions.
             </p>
@@ -225,7 +225,7 @@ export default function Home() {
                 <div className={`w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4 ${s.iconColor}`}>
                   {s.icon}
                 </div>
-                <h3 className="text-base font-serif font-bold text-text-heading mb-2">{s.title}</h3>
+                <h3 className="text-base font-serif font-bold text-accent mb-2">{s.title}</h3>
                 <p className="text-xs text-text-body font-sans leading-relaxed">{s.summary}</p>
               </div>
             ))}
@@ -242,8 +242,8 @@ export default function Home() {
 
 
 
-      {/* ═══════ LATEST ARTICLES (brand-light bg) ═══════ */}
-      <section className="py-12 bg-brand-light">
+      {/* ═══════ LATEST ARTICLES (brand wash bg, matches Social Events) ═══════ */}
+      <section className="py-12 bg-brand/5">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-serif font-bold text-text-heading">Latest Articles</h2>
@@ -328,7 +328,7 @@ export default function Home() {
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
               <Camera className="w-5 h-5 text-accent" />
-              <h2 className="text-2xl font-serif font-bold text-text-heading">Social Events</h2>
+              <h2 className="text-2xl font-serif font-bold text-accent">Social Events</h2>
             </div>
             <Link to="/gallery" className="text-sm text-accent font-sans font-medium hover:underline inline-flex items-center">
               View Gallery <ArrowRight className="ml-1 w-4 h-4" />
