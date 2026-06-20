@@ -10,7 +10,8 @@ import { TextField, TextArea, TagsField, Checkbox, MultiSelect } from '../compon
 function blank(): Partial<Article> {
   return {
     title: '', slug: '', body: '', image: null, description: '', source: '',
-    date: '', type: 'article', original_url: '', tags: [], published: false,
+    date: '', type: 'blog', original_url: '', tags: [], featured: false, published: false,
+    author: '', published_at: null,
   };
 }
 
@@ -64,6 +65,7 @@ export function ArticlesAdmin() {
   if (editing) {
     const e = editing;
     const set = (patch: Partial<Article>) => setEditing({ ...e, ...patch });
+    const isBlog = e.type === 'blog';
     return (
       <form onSubmit={save} className="max-w-3xl">
         <button type="button" onClick={() => setEditing(null)} className="text-sm text-text-light hover:text-accent inline-flex items-center mb-4 font-sans">
@@ -73,30 +75,47 @@ export function ArticlesAdmin() {
         <div className="bg-white rounded-xl shadow-card p-6 space-y-5">
           <TextField label="Title" value={e.title || ''} onChange={(v) => set({ title: v })} required />
           <TextField label="Slug" value={e.slug || ''} onChange={(v) => set({ slug: v })} placeholder="auto-generated from title if blank" />
-          <TextArea label="Description" value={e.description || ''} onChange={(v) => set({ description: v })} />
-          <div className="grid grid-cols-2 gap-4">
-            <TextField label="Source" value={e.source || ''} onChange={(v) => set({ source: v })} />
-            <TextField label="Date (display)" value={e.date || ''} onChange={(v) => set({ date: v })} placeholder="2024" />
-          </div>
           <div>
             <label className="block text-sm font-sans font-medium text-text-heading mb-1">Type</label>
             <select
-              value={e.type || 'article'}
+              value={e.type || 'blog'}
               onChange={(ev) => set({ type: ev.target.value as Article['type'] })}
               className="w-full p-2.5 rounded-lg border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm"
             >
-              <option value="article">Article (embedded on site)</option>
+              <option value="blog">Blog (written by you, shown on this site)</option>
+              <option value="article">Article (external link)</option>
+              <option value="news">News (external link)</option>
               <option value="research">Research (external link)</option>
             </select>
           </div>
-          <TextField label="Original URL" value={e.original_url || ''} onChange={(v) => set({ original_url: v })} placeholder="https://…" />
+          <TextArea label={isBlog ? 'Excerpt (summary + SEO description)' : 'Description'} value={e.description || ''} onChange={(v) => set({ description: v })} />
           <TagsField label="Tags" value={e.tags || []} onChange={(v) => set({ tags: v })} />
-          <ImageField label="Image" value={e.image || null} folder="articles" onChange={(url) => set({ image: url })} />
-          {e.type !== 'research' && (
-            <div>
-              <label className="block text-sm font-sans font-medium text-text-heading mb-1">Body</label>
-              <RichTextEditor value={e.body || ''} onChange={(html) => set({ body: html })} />
-            </div>
+
+          {isBlog ? (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField label="Author" value={e.author || ''} onChange={(v) => set({ author: v })} placeholder="Dr. Ravi Raj Timasina" />
+                <TextField label="Publish date" type="date" value={(e.published_at || '').slice(0, 10)} onChange={(v) => set({ published_at: v || null })} />
+              </div>
+              <ImageField label="Cover image" value={e.image || null} folder="blog" onChange={(url) => set({ image: url })} />
+              <TextField label="Cover alt text" value={e.image_alt || ''} onChange={(v) => set({ image_alt: v })} placeholder="Describe the cover image (accessibility & SEO)" />
+              <TextField label="Cover caption" value={e.image_caption || ''} onChange={(v) => set({ image_caption: v })} placeholder="Optional caption shown under the cover" />
+              <div>
+                <label className="block text-sm font-sans font-medium text-text-heading mb-1">Body</label>
+                <RichTextEditor value={e.body || ''} onChange={(html) => set({ body: html })} />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <TextField label="Source / publisher" value={e.source || ''} onChange={(v) => set({ source: v })} placeholder="e.g. Kathmandu Post" />
+                <TextField label="Date (display)" value={e.date || ''} onChange={(v) => set({ date: v })} placeholder="2024" />
+              </div>
+              <TextField label="Original URL" value={e.original_url || ''} onChange={(v) => set({ original_url: v })} placeholder="https://…" />
+              <ImageField label="Thumbnail image" value={e.image || null} folder="articles" onChange={(url) => set({ image: url })} />
+              <TextField label="Image alt text" value={e.image_alt || ''} onChange={(v) => set({ image_alt: v })} placeholder="Describe the image (accessibility & SEO)" />
+              <TextField label="Image caption" value={e.image_caption || ''} onChange={(v) => set({ image_caption: v })} placeholder="Optional caption" />
+            </>
           )}
           <MultiSelect
             label="Related services (CTA at bottom of article)"
@@ -110,6 +129,7 @@ export function ArticlesAdmin() {
             selected={relTools}
             onChange={setRelTools}
           />
+          <Checkbox label="Featured (show on homepage)" checked={!!e.featured} onChange={(v) => set({ featured: v })} />
           <Checkbox label="Published" checked={!!e.published} onChange={(v) => set({ published: v })} />
           <div className="flex gap-3 pt-2">
             <Button type="submit" disabled={saving}>

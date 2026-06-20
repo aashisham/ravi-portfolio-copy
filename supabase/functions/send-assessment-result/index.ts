@@ -25,8 +25,9 @@ const corsHeaders = {
 
 interface Payload {
   tool_slug: string;
-  email: string;
+  email?: string | null;
   age: number | null;
+  gender?: string | null;
   answers: Record<string, number | null>;
   score: number;
   risk_level: string;
@@ -58,10 +59,10 @@ Deno.serve(async (req: Request) => {
 
   try {
     const payload = (await req.json()) as Payload;
-    const { tool_slug, email, age, answers, score, risk_level, consent_given } = payload;
+    const { tool_slug, email, age, gender, answers, score, risk_level, consent_given } = payload;
 
-    if (!tool_slug || !email) {
-      return new Response(JSON.stringify({ error: 'Missing tool_slug or email' }), {
+    if (!tool_slug) {
+      return new Response(JSON.stringify({ error: 'Missing tool_slug' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -74,7 +75,7 @@ Deno.serve(async (req: Request) => {
 
     const { error: insertError } = await supabase
       .from('assessment_results')
-      .insert({ tool_slug, email, age, answers, score, risk_level, consent_given: !!consent_given });
+      .insert({ tool_slug, email: email || null, age, gender: gender || null, answers, score, risk_level, consent_given: !!consent_given });
 
     if (insertError) {
       console.error('[send-assessment-result] insert error', insertError);
@@ -84,17 +85,19 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Email to the user
-    const userHtml = `
-      <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; color: #2d2d2d;">
-        <h2 style="color:#6b4e9e;">Your Screening Result</h2>
-        <p>Thank you for completing the <strong>${tool_slug.toUpperCase()}</strong> screening.</p>
-        <p><strong>Score:</strong> ${score}<br/>
-           <strong>Result:</strong> ${risk_level}${age ? `<br/><strong>Age:</strong> ${age}` : ''}</p>
-        <p style="font-size:13px;color:#777;">This screening is for informational purposes only and is
-        not a medical diagnosis. If you have concerns, please consider booking a consultation.</p>
-      </div>`;
-    await sendEmail(email, 'Your screening result', userHtml);
+    // Email to the user — only if they chose to provide one.
+    if (email) {
+      const userHtml = `
+        <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto; color: #2d2d2d;">
+          <h2 style="color:#6b4e9e;">Your Screening Result</h2>
+          <p>Thank you for completing the <strong>${tool_slug.toUpperCase()}</strong> screening.</p>
+          <p><strong>Score:</strong> ${score}<br/>
+             <strong>Result:</strong> ${risk_level}${age ? `<br/><strong>Age:</strong> ${age}` : ''}${gender ? `<br/><strong>Gender:</strong> ${gender}` : ''}</p>
+          <p style="font-size:13px;color:#777;">This screening is for informational purposes only and is
+          not a medical diagnosis. If you have concerns, please consider booking a consultation.</p>
+        </div>`;
+      await sendEmail(email, 'Your screening result', userHtml);
+    }
 
     // Email to the clinic
     if (CLINIC_EMAIL) {
@@ -103,8 +106,9 @@ Deno.serve(async (req: Request) => {
           <h3>New assessment submitted</h3>
           <ul>
             <li><strong>Tool:</strong> ${tool_slug}</li>
-            <li><strong>Email:</strong> ${email}</li>
+            <li><strong>Email:</strong> ${email || 'not provided'}</li>
             <li><strong>Age:</strong> ${age ?? 'n/a'}</li>
+            <li><strong>Gender:</strong> ${gender ?? 'n/a'}</li>
             <li><strong>Score:</strong> ${score}</li>
             <li><strong>Risk level:</strong> ${risk_level}</li>
             <li><strong>Answers:</strong> ${JSON.stringify(answers)}</li>

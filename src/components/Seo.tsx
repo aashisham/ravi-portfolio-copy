@@ -16,12 +16,14 @@ interface Props {
   /** Path beginning with "/" — used for the canonical URL. */
   path?: string;
   image?: string;
+  /** Alt text describing the social-share image (og:image:alt). */
+  imageAlt?: string;
   type?: 'website' | 'article';
   /** Optional JSON-LD object(s) for structured data. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-export function Seo({ title, description, path, image, type = 'website', jsonLd }: Props) {
+export function Seo({ title, description, path, image, imageAlt, type = 'website', jsonLd }: Props) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   const desc = description || DEFAULT_DESC;
   const url = `${SITE_URL}${path ?? ''}`;
@@ -39,12 +41,14 @@ export function Seo({ title, description, path, image, type = 'website', jsonLd 
       <meta property="og:description" content={desc} />
       <meta property="og:url" content={url} />
       {image && <meta property="og:image" content={image} />}
+      {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
       {/* Twitter */}
       <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={desc} />
       {image && <meta name="twitter:image" content={image} />}
+      {image && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>

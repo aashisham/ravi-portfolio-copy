@@ -11,7 +11,7 @@ import { ImageField } from '../components/ImageField';
 import { TextField, TextArea, Checkbox, MultiSelect } from '../components/fields';
 
 function blank(): Partial<Service> {
-  return { title: '', slug: '', summary: '', body: '', hero_image: null, icon: '', sort_order: 0, published: false };
+  return { title: '', slug: '', summary: '', body: '', hero_image: null, icon: '', featured: false, sort_order: 0, published: false };
 }
 
 export function ServicesAdmin() {
@@ -87,6 +87,8 @@ export function ServicesAdmin() {
             <TextField label="Sort order" type="number" value={String(e.sort_order ?? 0)} onChange={(v) => set({ sort_order: parseInt(v || '0', 10) })} />
           </div>
           <ImageField label="Hero image" value={e.hero_image || null} folder="services" onChange={(url) => set({ hero_image: url })} />
+          <TextField label="Image alt text" value={e.image_alt || ''} onChange={(v) => set({ image_alt: v })} placeholder="Describe the image (accessibility & SEO)" />
+          <TextField label="Image caption" value={e.image_caption || ''} onChange={(v) => set({ image_caption: v })} placeholder="Optional caption shown under the image" />
           <div>
             <label className="block text-sm font-sans font-medium text-text-heading mb-1">Body</label>
             <RichTextEditor value={e.body || ''} onChange={(html) => set({ body: html })} />
@@ -103,6 +105,7 @@ export function ServicesAdmin() {
             selected={relTools}
             onChange={setRelTools}
           />
+          <Checkbox label="Featured (show on homepage)" checked={!!e.featured} onChange={(v) => set({ featured: v })} />
           <Checkbox label="Published" checked={!!e.published} onChange={(v) => set({ published: v })} />
           <div className="flex gap-3 pt-2">
             <Button type="submit" disabled={saving}>

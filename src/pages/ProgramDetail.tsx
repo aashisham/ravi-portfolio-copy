@@ -72,7 +72,12 @@ export default function ProgramDetail() {
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 mt-10 max-w-3xl">
         {program.image && (
-          <img src={program.image} alt={program.title} className="rounded-2xl shadow-card w-full object-cover h-72 mb-8" />
+          <figure className="mb-8">
+            <img src={program.image} alt={program.image_alt || program.title} className="rounded-2xl shadow-card w-full object-cover h-72" />
+            {program.image_caption && (
+              <figcaption className="mt-2 text-sm text-text-light font-sans italic text-center">{program.image_caption}</figcaption>
+            )}
+          </figure>
         )}
         {program.body && (
           <div
@@ -113,7 +118,7 @@ export default function ProgramDetail() {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {event.photos!.map((photo) => (
                         <div key={photo.id} className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft">
-                          <img src={photo.image_url} alt={photo.caption || event.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                          <img src={photo.image_url} alt={photo.alt_text || photo.caption || event.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                         </div>
                       ))}
                     </div>

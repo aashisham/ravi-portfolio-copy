@@ -18,6 +18,22 @@ export async function getServices(): Promise<Service[]> {
   return (data ?? []) as Service[];
 }
 
+/** Featured services only — for the homepage Clinical Services section. */
+export async function getFeaturedServices(): Promise<Service[]> {
+  const { data, error } = await supabase
+    .from('services')
+    .select('*')
+    .eq('published', true)
+    .eq('featured', true)
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    console.error('[servicesService] getFeaturedServices', error);
+    return [];
+  }
+  return (data ?? []) as Service[];
+}
+
 export interface ServiceDetail {
   service: Service;
   articles: Article[];
