@@ -7,10 +7,13 @@ import { LEAD_STATUS_LABELS, type AssessmentResult, type LeadStatus } from '../.
 
 const STATUSES = Object.keys(LEAD_STATUS_LABELS) as LeadStatus[];
 
+const GENDER_LABEL: Record<string, string> = { male: 'Male', female: 'Female', other: 'Others' };
+const genderLabel = (g: string | null) => (g ? GENDER_LABEL[g] ?? g : '');
+
 function toCsv(rows: AssessmentResult[]): string {
-  const header = ['created_at', 'tool_slug', 'email', 'age', 'score', 'risk_level', 'status', 'remarks', 'answers'];
+  const header = ['created_at', 'tool_slug', 'email', 'age', 'gender', 'score', 'risk_level', 'status', 'remarks', 'answers'];
   const lines = rows.map((r) =>
-    [r.created_at, r.tool_slug, r.email ?? '', r.age ?? '', r.score ?? '', r.risk_level ?? '', r.status, r.remarks ?? '', JSON.stringify(r.answers)]
+    [r.created_at, r.tool_slug, r.email ?? '', r.age ?? '', genderLabel(r.gender), r.score ?? '', r.risk_level ?? '', r.status, r.remarks ?? '', JSON.stringify(r.answers)]
       .map((v) => `"${String(v).replace(/"/g, '""')}"`)
       .join(',')
   );
@@ -84,7 +87,7 @@ export function ResultsAdmin() {
                       {r.tool_slug} · {r.score ?? '—'} · {r.risk_level}
                     </span>
                   </p>
-                  <p className="text-xs text-text-light font-sans">{r.age ? `Age ${r.age} · ` : ''}{new Date(r.created_at).toLocaleString()}</p>
+                  <p className="text-xs text-text-light font-sans">{[r.age ? `Age ${r.age}` : null, genderLabel(r.gender) || null].filter(Boolean).join(' · ')}{(r.age || r.gender) ? ' · ' : ''}{new Date(r.created_at).toLocaleString()}</p>
                 </button>
                 <select
                   value={r.status}

@@ -33,6 +33,7 @@ export default function ScreeningTool() {
 
   const [email, setEmail] = useState('');
   const [age, setAge] = useState('');
+  const [gender, setGender] = useState('');
   const [consent, setConsent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -103,14 +104,18 @@ export default function ScreeningTool() {
     e.preventDefault();
     setFormError(null);
 
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!emailOk) {
-      setFormError('Please enter a valid email address.');
+    const ageNum = age ? parseInt(age, 10) : null;
+    if (!ageNum || Number.isNaN(ageNum) || ageNum < 1 || ageNum > 120) {
+      setFormError('Please enter a valid age.');
       return;
     }
-    const ageNum = age ? parseInt(age, 10) : null;
-    if (age && (Number.isNaN(ageNum!) || ageNum! < 1 || ageNum! > 120)) {
-      setFormError('Please enter a valid age.');
+    if (!gender) {
+      setFormError('Please select your gender.');
+      return;
+    }
+    // Email is optional — validate only if one was entered.
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormError('Please enter a valid email address, or leave it blank.');
       return;
     }
     if (!consent) {
@@ -122,8 +127,9 @@ export default function ScreeningTool() {
     const [, articles, tools] = await Promise.all([
       submitAssessment({
         tool_slug: tool.slug,
-        email,
+        email: email || undefined,
         age: ageNum,
+        gender,
         answers: answerPoints,
         score,
         risk_level: band?.label ?? 'Result',
@@ -248,33 +254,52 @@ export default function ScreeningTool() {
             {/* Details step */}
             {step === detailsStep && (
               <form onSubmit={submitDetails} className="animate-in fade-in slide-in-from-right-8 duration-500">
-                <h2 className="text-xl md:text-2xl font-serif font-bold text-text-heading mb-2">Almost done</h2>
+                <h2 className="text-xl md:text-2xl font-serif font-bold text-text-heading mb-2">A few details</h2>
                 <p className="text-sm text-text-body font-sans mb-6">
-                  Enter your email to receive a copy of your result. Your responses are confidential.
+                  These help us interpret your result accurately. Your responses are confidential.
                 </p>
                 <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-sans font-medium text-text-heading mb-1">Age <span className="text-accent">*</span></label>
+                      <input
+                        type="number"
+                        value={age}
+                        onChange={(e) => setAge(e.target.value)}
+                        required
+                        min={1}
+                        max={120}
+                        placeholder="e.g. 28"
+                        className="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-sans font-medium text-text-heading mb-1">Gender <span className="text-accent">*</span></label>
+                      <select
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value)}
+                        required
+                        className="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm bg-white"
+                      >
+                        <option value="" disabled>Select…</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Others</option>
+                      </select>
+                    </div>
+                  </div>
                   <div>
-                    <label className="block text-sm font-sans font-medium text-text-heading mb-1">Email <span className="text-accent">*</span></label>
+                    <label className="block text-sm font-sans font-medium text-text-heading mb-1">Email <span className="text-text-light font-normal">(optional)</span></label>
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      required
                       placeholder="you@example.com"
                       className="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-sans font-medium text-text-heading mb-1">Age <span className="text-text-light font-normal">(optional)</span></label>
-                    <input
-                      type="number"
-                      value={age}
-                      onChange={(e) => setAge(e.target.value)}
-                      min={1}
-                      max={120}
-                      placeholder="e.g. 28"
-                      className="w-full p-3 rounded-xl border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm"
-                    />
+                    <p className="text-xs text-text-light font-sans mt-1.5">
+                      Add your email only if you'd like a copy of your result sent to you. You'll see your result either way.
+                    </p>
                   </div>
                 </div>
 
@@ -286,9 +311,9 @@ export default function ScreeningTool() {
                     className="w-4 h-4 mt-0.5 accent-accent flex-shrink-0"
                   />
                   <span className="text-xs text-text-light font-sans leading-relaxed">
-                    I consent to my responses and email being stored securely and used to send me my
-                    result and follow up about my well-being. Results are kept confidential and
-                    retained for up to 18 months. This screening is not a medical diagnosis.
+                    I consent to my responses being stored securely and used to support my well-being.
+                    If I provide an email, it may be used to send me my result and follow up. Results are
+                    kept confidential and retained for up to 18 months. This screening is not a medical diagnosis.
                   </span>
                 </label>
 

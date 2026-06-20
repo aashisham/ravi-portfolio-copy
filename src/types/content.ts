@@ -180,6 +180,7 @@ export interface AssessmentResult {
   tool_slug: string;
   email: string | null;
   age: number | null;
+  gender: string | null;
   answers: Record<string, unknown>;
   score: number | null;
   risk_level: string | null;
