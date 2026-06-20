@@ -14,6 +14,7 @@ export interface Service {
   image_alt: string | null;
   image_caption: string | null;
   icon: string | null;
+  featured: boolean;
   sort_order: number;
   published: boolean;
 }

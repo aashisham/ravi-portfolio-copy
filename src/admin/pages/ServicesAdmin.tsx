@@ -11,7 +11,7 @@ import { ImageField } from '../components/ImageField';
 import { TextField, TextArea, Checkbox, MultiSelect } from '../components/fields';
 
 function blank(): Partial<Service> {
-  return { title: '', slug: '', summary: '', body: '', hero_image: null, icon: '', sort_order: 0, published: false };
+  return { title: '', slug: '', summary: '', body: '', hero_image: null, icon: '', featured: false, sort_order: 0, published: false };
 }
 
 export function ServicesAdmin() {
@@ -105,6 +105,7 @@ export function ServicesAdmin() {
             selected={relTools}
             onChange={setRelTools}
           />
+          <Checkbox label="Featured (show on homepage)" checked={!!e.featured} onChange={(v) => set({ featured: v })} />
           <Checkbox label="Published" checked={!!e.published} onChange={(v) => set({ published: v })} />
           <div className="flex gap-3 pt-2">
             <Button type="submit" disabled={saving}>

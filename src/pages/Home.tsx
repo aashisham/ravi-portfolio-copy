@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brain, CloudRain, Shield, HeartPulse, Activity, Smile, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { getArticles } from '../services/content/articlesService';
 import { getVideos } from '../services/content/videosService';
 import { getFeaturedPhotos } from '../services/content/eventsService';
+import { getFeaturedServices } from '../services/content/servicesService';
 import { getTestimonials, getMoodOptions } from '../services/content/miscContentService';
+import { serviceIcon, serviceTint } from '../lib/servicePresentation';
 import { Seo, physicianJsonLd } from '../components/Seo';
-import type { Article, Video, Testimonial, MoodOption } from '../types/content';
+import type { Article, Video, Testimonial, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
 
@@ -95,15 +97,11 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [advanceGallery, photos.length]);
 
-  // ─── Services (trimmed) ───
-  const services = [
-    { icon: <Brain className="w-7 h-7" />, title: "Anxiety Disorders", summary: "CBT and medication for anxiety, panic attacks, and phobias.", bg: 'bg-[#E8EFE8]', iconColor: 'text-[#5A8A5E]' },
-    { icon: <CloudRain className="w-7 h-7" />, title: "Mood Disorders", summary: "Comprehensive treatment for depression and bipolar disorder.", bg: 'bg-[#DEEAF1]', iconColor: 'text-[#4A7A8F]' },
-    { icon: <Shield className="w-7 h-7" />, title: "Trauma & PTSD", summary: "Evidence-based trauma-informed care and reintegration.", bg: 'bg-[#F5E2E8]', iconColor: 'text-[#A0607A]' },
-    { icon: <HeartPulse className="w-7 h-7" />, title: "Psychosomatic Disorders", summary: "Treating mind-body symptoms like stress headaches and gut issues.", bg: 'bg-[#E8EFE8]', iconColor: 'text-[#5A8A5E]' },
-    { icon: <Activity className="w-7 h-7" />, title: "De-addiction", summary: "Detox support, relapse prevention, and family therapy.", bg: 'bg-[#DEEAF1]', iconColor: 'text-[#4A7A8F]' },
-    { icon: <Smile className="w-7 h-7" />, title: "Child & Adolescent Psychiatry", summary: "ADHD, autism spectrum, and behavioral support for youth.", bg: 'bg-[#F5E2E8]', iconColor: 'text-[#A0607A]' },
-  ];
+  // ─── Services (featured, from the backend) ───
+  const [services, setServices] = useState<Service[]>([]);
+  useEffect(() => {
+    getFeaturedServices().then(setServices);
+  }, []);
 
   // ─── Videos (backend-managed) ───
   const [videos, setVideos] = useState<Video[]>([]);
@@ -222,18 +220,23 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {services.map((s, i) => (
-              <div
-                key={i}
-                className={`${s.bg} rounded-xl p-6 transition-all duration-300 hover:shadow-card hover:-translate-y-1`}
-              >
-                <div className={`w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4 ${s.iconColor}`}>
-                  {s.icon}
-                </div>
-                <h3 className="text-base font-serif font-bold text-accent mb-2">{s.title}</h3>
-                <p className="text-xs text-text-body font-sans leading-relaxed">{s.summary}</p>
-              </div>
-            ))}
+            {services.map((service, i) => {
+              const palette = serviceTint(i);
+              const Icon = serviceIcon(service.icon);
+              return (
+                <Link
+                  key={service.id}
+                  to={`/services/${service.slug}`}
+                  className={`block ${palette.bg} rounded-xl p-6 transition-all duration-300 hover:shadow-card hover:-translate-y-1`}
+                >
+                  <div className={`w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4 ${palette.iconColor}`}>
+                    <Icon className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-base font-serif font-bold text-accent mb-2">{service.title}</h3>
+                  <p className="text-xs text-text-body font-sans leading-relaxed">{service.summary}</p>
+                </Link>
+              );
+            })}
           </div>
           <div className="text-center mt-8">
             <Link to="/services">
