@@ -32,8 +32,8 @@ export function Header() {
       className={clsx(
         'fixed w-full z-50 transition-all duration-300',
         isScrolled
-          ? 'bg-brand/5 shadow-md py-2 border-b border-brand-dark/20'
-          : 'bg-brand/5 backdrop-blur-sm py-4'
+          ? 'bg-[#F7C7DB] shadow-sm py-2 border-b border-brand/15'
+          : 'bg-[#F7C7DB]/90 backdrop-blur-md py-4'
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,7 +44,7 @@ export function Header() {
                 <img src="/favicon.svg" alt="Logo" className="w-5 h-5" />
              </div>
              <div>
-                <span className="text-lg md:text-xl font-header font-semibold text-text-heading tracking-tight block leading-none">
+                <span className="text-xl md:text-2xl font-header font-semibold text-brand tracking-tight block leading-tight">
                   Dr. Ravi Raj Timasina
                 </span>
                 <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-header">
