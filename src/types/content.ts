@@ -56,6 +56,32 @@ export interface Article {
   published_at: string | null;
 }
 
+export type ToolKind = 'link' | 'questionnaire';
+
+/** One selectable answer within a question, carrying its score. */
+export interface ToolOption {
+  id: string;
+  label: string;
+  points: number;
+}
+
+/** A single screening question with its own answer scale (per-question options). */
+export interface ToolQuestion {
+  id: string;
+  text: string;
+  options: ToolOption[];
+}
+
+/** A scoring band: [min,max] total → an exact result case + brief suggestion. */
+export interface ToolResultBand {
+  min: number;
+  max: number;
+  /** The exact result case, e.g. "Moderate anxiety". */
+  label: string;
+  /** Brief recommendation shown alongside the result. */
+  suggestion: string;
+}
+
 export interface Tool {
   id: string;
   slug: string;
@@ -65,6 +91,13 @@ export interface Tool {
   tags: string[];
   sort_order: number;
   published: boolean;
+  /** 'link' = plain link tool; 'questionnaire' = scored screening. */
+  kind: ToolKind;
+  /** Intro/instructions shown before a questionnaire starts. */
+  intro: string | null;
+  disclaimer: string | null;
+  questions: ToolQuestion[];
+  result_bands: ToolResultBand[];
 }
 
 export interface EventPhoto {

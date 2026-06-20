@@ -424,7 +424,7 @@ export default function Home() {
                   Take a quick 2-question GAD-2 anxiety screening. It's free, confidential, and takes less than a minute.
                 </p>
               </div>
-              <Link to="/selfhelp" className="flex-shrink-0">
+              <Link to="/selfhelp/gad-2" className="flex-shrink-0">
                 <Button className="px-6">
                   Start Check-in <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>

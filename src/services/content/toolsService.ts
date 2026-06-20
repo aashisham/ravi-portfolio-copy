@@ -19,6 +19,22 @@ export async function getTools(): Promise<Tool[]> {
   return (data ?? []) as Tool[];
 }
 
+/** Published questionnaire screenings — for the /selfhelp toolkit index. */
+export async function getScreeningTools(): Promise<Tool[]> {
+  const { data, error } = await supabase
+    .from('tools')
+    .select('*')
+    .eq('published', true)
+    .eq('kind', 'questionnaire')
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    console.error('[toolsService] getScreeningTools', error);
+    return [];
+  }
+  return (data ?? []) as Tool[];
+}
+
 export async function getToolBySlug(slug: string): Promise<Tool | null> {
   const { data, error } = await supabase
     .from('tools')
