@@ -137,7 +137,7 @@ export default function Research() {
         </div>
         )}
 
-        {/* Articles & News Section */}
+        {/* Articles & News Section — temporarily hidden (kept for later, do not remove)
         {!loading && communityArticles.length > 0 && (
         <div>
             <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-sage pl-4">Articles & News</h2>
@@ -163,6 +163,7 @@ export default function Research() {
             </div>
         </div>
         )}
+        */}
 
         {!loading && researchPapers.length === 0 && blogPosts.length === 0 && communityArticles.length === 0 && (
           <p className="text-center text-text-light font-sans py-10">No publications yet. Check back soon.</p>
