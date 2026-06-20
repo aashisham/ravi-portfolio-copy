@@ -10,6 +10,7 @@ import { getTestimonials, getMoodOptions } from '../services/content/miscContent
 import { serviceIcon, serviceTint } from '../lib/servicePresentation';
 import { articleLink } from '../lib/articleLink';
 import { Seo, physicianJsonLd } from '../components/Seo';
+import { CommunitySection } from '../components/CommunitySection';
 import type { Article, Video, Testimonial, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
@@ -433,6 +434,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ═══════ COMMUNITY: FACEBOOK + COLLABORATORS ═══════ */}
+      <CommunitySection />
     </>
   );
 }
