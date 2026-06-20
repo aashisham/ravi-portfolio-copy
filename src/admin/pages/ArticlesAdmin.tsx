@@ -83,7 +83,8 @@ export function ArticlesAdmin() {
               className="w-full p-2.5 rounded-lg border-2 border-gray-100 focus:border-accent focus:outline-none font-sans text-sm"
             >
               <option value="blog">Blog (written by you, shown on this site)</option>
-              <option value="article">News / Article (external link)</option>
+              <option value="article">Article (external link)</option>
+              <option value="news">News (external link)</option>
               <option value="research">Research (external link)</option>
             </select>
           </div>

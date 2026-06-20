@@ -32,7 +32,7 @@ export interface Program {
   published: boolean;
 }
 
-export type ArticleType = 'blog' | 'article' | 'research';
+export type ArticleType = 'blog' | 'article' | 'news' | 'research';
 
 export interface Article {
   id: string;

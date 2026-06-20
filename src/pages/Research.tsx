@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { ExternalLink, BookOpen, ArrowRight, Clock, Loader2 } from 'lucide-react';
-import { getArticles, getBlogPosts } from '../services/content/articlesService';
+import { getArticles, getBlogPosts, getNewsAndArticles } from '../services/content/articlesService';
 import { readingTimeMinutes } from '../lib/readingTime';
 import { Seo } from '../components/Seo';
 import type { Article } from '../types/content';
@@ -22,7 +22,7 @@ export default function Research() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([getArticles('research'), getBlogPosts(), getArticles('article')]).then(([r, b, a]) => {
+    Promise.all([getArticles('research'), getBlogPosts(), getNewsAndArticles()]).then(([r, b, a]) => {
       setResearchPapers(r);
       setBlogPosts(b);
       setCommunityArticles(a);
@@ -74,33 +74,6 @@ export default function Research() {
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-accent animate-spin" /></div>
         )}
 
-        {/* Research Papers Section */}
-        {!loading && researchPapers.length > 0 && (
-        <div className="mb-16">
-            <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-accent pl-4">Published Research</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {researchPapers.map((paper, index) => (
-                <Card key={index} hoverEffect className="h-full flex flex-col p-6 border-l-4 border-l-accent">
-                <div className="flex items-start justify-between mb-3">
-                    <div className="bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-sans font-bold uppercase tracking-wider">
-                        Research
-                    </div>
-                    <span className="text-text-light text-xs font-sans">{paper.date}</span>
-                </div>
-                <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{paper.title}</h3>
-                <p className="text-xs font-sans font-medium text-sage-dark mb-3">{paper.source}</p>
-                <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{paper.description}</p>
-                <a href={paper.original_url ?? '#'} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" fullWidth className="text-sm group">
-                        Read on {paper.source} <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                    </Button>
-                </a>
-                </Card>
-            ))}
-            </div>
-        </div>
-        )}
-
         {/* Blog Section */}
         {!loading && blogPosts.length > 0 && (
         <div className="mb-16">
@@ -137,6 +110,33 @@ export default function Research() {
         </div>
         )}
 
+        {/* Research Papers Section */}
+        {!loading && researchPapers.length > 0 && (
+        <div className="mb-16">
+            <h2 className="text-xl font-serif font-bold text-text-heading mb-6 border-l-4 border-accent pl-4">Published Research</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {researchPapers.map((paper, index) => (
+                <Card key={index} hoverEffect className="h-full flex flex-col p-6 border-l-4 border-l-accent">
+                <div className="flex items-start justify-between mb-3">
+                    <div className="bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-sans font-bold uppercase tracking-wider">
+                        Research
+                    </div>
+                    <span className="text-text-light text-xs font-sans">{paper.date}</span>
+                </div>
+                <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{paper.title}</h3>
+                <p className="text-xs font-sans font-medium text-sage-dark mb-3">{paper.source}</p>
+                <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{paper.description}</p>
+                <a href={paper.original_url ?? '#'} target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" fullWidth className="text-sm group">
+                        Read on {paper.source} <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                </a>
+                </Card>
+            ))}
+            </div>
+        </div>
+        )}
+
         {/* Articles & News Section */}
         {!loading && communityArticles.length > 0 && (
         <div>
@@ -146,18 +146,18 @@ export default function Research() {
                 <Card key={article.id} hoverEffect className="h-full flex flex-col p-6 border-l-4 border-l-sage">
                 <div className="flex items-start justify-between mb-3">
                     <div className="bg-sage/15 text-accent px-3 py-1 rounded-full text-xs font-sans font-bold uppercase tracking-wider">
-                        News
+                        {article.type === 'news' ? 'News' : 'Article'}
                     </div>
                     <span className="text-text-light text-xs font-sans">{article.date}</span>
                 </div>
                 <h3 className="text-base font-serif font-bold text-text-heading mb-2 line-clamp-2">{article.title}</h3>
                 <p className="text-xs font-sans font-medium text-sage-dark mb-3">{article.source}</p>
                 <p className="text-xs text-text-body font-sans leading-relaxed mb-5 flex-grow">{article.description}</p>
-                <Link to={`/articles/${article.slug}`}>
+                <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer">
                     <Button variant="outline" fullWidth className="text-sm group">
-                        Read More <ArrowRight size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                        Read{article.source ? ` on ${article.source}` : ' Article'} <ExternalLink size={14} className="ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
-                </Link>
+                </a>
                 </Card>
             ))}
             </div>

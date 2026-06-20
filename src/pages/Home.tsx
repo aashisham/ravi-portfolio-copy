@@ -8,6 +8,7 @@ import { getFeaturedPhotos } from '../services/content/eventsService';
 import { getFeaturedServices } from '../services/content/servicesService';
 import { getTestimonials, getMoodOptions } from '../services/content/miscContentService';
 import { serviceIcon, serviceTint } from '../lib/servicePresentation';
+import { articleLink } from '../lib/articleLink';
 import { Seo, physicianJsonLd } from '../components/Seo';
 import type { Article, Video, Testimonial, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
@@ -273,8 +274,8 @@ export default function Home() {
                     {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => {
                       const cardInner = (
                         <>
-                          <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
-                            <img src={article.image ?? raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
+                          <div className="w-full sm:w-44 md:w-48 h-40 sm:h-full flex-shrink-0">
+                            <img src={article.image || raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
                           </div>
                           <div className="p-5 flex flex-col justify-center">
                             <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
@@ -286,18 +287,14 @@ export default function Home() {
                           </div>
                         </>
                       );
-                      const cardClass = "group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row";
-                      if (article.type === 'research') {
-                        return (
-                          <a key={idx} href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                            {cardInner}
-                          </a>
-                        );
-                      }
-                      // Blog posts → /blog/:slug; existing articles keep /articles/:slug.
-                      const to = article.type === 'blog' ? `/blog/${article.slug}` : `/articles/${article.slug}`;
-                      return (
-                        <Link key={idx} to={to} className={cardClass}>
+                      const cardClass = "group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row sm:h-44";
+                      const link = articleLink(article);
+                      return link.external ? (
+                        <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                          {cardInner}
+                        </a>
+                      ) : (
+                        <Link key={idx} to={link.href} className={cardClass}>
                           {cardInner}
                         </Link>
                       );

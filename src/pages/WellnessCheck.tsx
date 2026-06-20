@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { articleLink } from '../lib/articleLink';
 import { submitAssessment } from '../services/content/assessmentService';
 import { getArticlesByTags } from '../services/content/articlesService';
 import { getToolsByTags } from '../services/content/toolsService';
@@ -359,20 +360,23 @@ export default function WellnessCheck() {
                     Articles that may help
                   </h3>
                   <div className="space-y-4">
-                    {suggestedArticles.map((a) => (
-                      <div key={a.id} className="pb-3 border-b border-gray-100 last:border-0 last:pb-0">
-                        <h4 className="text-sm font-serif font-bold text-text-heading mb-1 line-clamp-2">{a.title}</h4>
-                        {a.type === 'research' ? (
-                          <a href={a.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                            Read More <ExternalLink className="ml-1 w-3 h-3" />
-                          </a>
-                        ) : (
-                          <Link to={`/articles/${a.slug}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                            Read More <ArrowRight className="ml-1 w-3 h-3" />
-                          </Link>
-                        )}
-                      </div>
-                    ))}
+                    {suggestedArticles.map((a) => {
+                      const link = articleLink(a);
+                      return (
+                        <div key={a.id} className="pb-3 border-b border-gray-100 last:border-0 last:pb-0">
+                          <h4 className="text-sm font-serif font-bold text-text-heading mb-1 line-clamp-2">{a.title}</h4>
+                          {link.external ? (
+                            <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                              Read More <ExternalLink className="ml-1 w-3 h-3" />
+                            </a>
+                          ) : (
+                            <Link to={link.href} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                              Read More <ArrowRight className="ml-1 w-3 h-3" />
+                            </Link>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </Card>
               )}

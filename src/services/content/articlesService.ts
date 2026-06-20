@@ -39,6 +39,22 @@ export async function getFeaturedArticles(): Promise<Article[]> {
   return (data ?? []) as Article[];
 }
 
+/** External articles + news (both link out), newest first. */
+export async function getNewsAndArticles(): Promise<Article[]> {
+  const { data, error } = await supabase
+    .from('articles')
+    .select('*')
+    .eq('published', true)
+    .in('type', ['article', 'news'])
+    .order('date', { ascending: false });
+
+  if (error) {
+    console.error('[articlesService] getNewsAndArticles', error);
+    return [];
+  }
+  return (data ?? []) as Article[];
+}
+
 /** Published blog posts (own writing), newest first — for /blog. */
 export async function getBlogPosts(): Promise<Article[]> {
   const { data, error } = await supabase

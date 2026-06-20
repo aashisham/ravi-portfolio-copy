@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { getServiceBySlug, type ServiceDetail as ServiceDetailData } from '../services/content/servicesService';
 import { sanitizeHtml } from '../lib/sanitize';
+import { articleLink } from '../lib/articleLink';
 import { Seo } from '../components/Seo';
 
 export default function ServiceDetail() {
@@ -113,15 +114,18 @@ export default function ServiceDetail() {
                       {a.description && (
                         <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{a.description}</p>
                       )}
-                      {a.type === 'research' ? (
-                        <a href={a.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                          Read More <ExternalLink className="ml-1 w-3 h-3" />
-                        </a>
-                      ) : (
-                        <Link to={`/articles/${a.slug}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                          Read More <ArrowRight className="ml-1 w-3 h-3" />
-                        </Link>
-                      )}
+                      {(() => {
+                        const link = articleLink(a);
+                        return link.external ? (
+                          <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                            Read More <ExternalLink className="ml-1 w-3 h-3" />
+                          </a>
+                        ) : (
+                          <Link to={link.href} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                            Read More <ArrowRight className="ml-1 w-3 h-3" />
+                          </Link>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>
