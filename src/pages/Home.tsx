@@ -72,11 +72,16 @@ export default function Home() {
 
   // ─── Photo gallery: featured event photos from the backend ───
   const [galleryOffset, setGalleryOffset] = useState(0);
-  const [photos, setPhotos] = useState<{ src: string; caption: string }[]>([]);
+  const [photos, setPhotos] = useState<{ src: string; caption: string; alt: string; eventId: string }[]>([]);
 
   useEffect(() => {
     getFeaturedPhotos().then((ps) =>
-      setPhotos(ps.map((p) => ({ src: p.image_url, caption: p.caption || p.event_title || '' })))
+      setPhotos(ps.map((p) => ({
+        src: p.image_url,
+        caption: p.caption || p.event_title || '',
+        alt: p.alt_text || p.caption || p.event_title || '',
+        eventId: p.event_id,
+      })))
     );
   }, []);
 
@@ -336,12 +341,12 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {visiblePhotos.map((photo, i) => (
-              <div key={`${galleryOffset}-${i}`} className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500 relative group" style={{ animationDelay: `${i * 80}ms` }}>
-                <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <Link key={`${galleryOffset}-${i}`} to={{ pathname: '/gallery', hash: `#event-${photo.eventId}` }} className="block aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500 relative group" style={{ animationDelay: `${i * 80}ms` }}>
+                <img src={photo.src} alt={photo.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-3 pt-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <p className="text-white text-xs font-sans truncate">{photo.caption}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
           {/* Dots */}

@@ -60,6 +60,7 @@ export interface EventPhoto {
   event_id: string;
   image_url: string;
   caption: string | null;
+  alt_text: string | null;
   sort_order: number;
   featured: boolean;
 }
