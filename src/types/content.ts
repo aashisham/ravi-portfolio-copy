@@ -32,7 +32,7 @@ export interface Program {
   published: boolean;
 }
 
-export type ArticleType = 'article' | 'research';
+export type ArticleType = 'blog' | 'article' | 'research';
 
 export interface Article {
   id: string;
@@ -48,7 +48,12 @@ export interface Article {
   type: ArticleType;
   original_url: string | null;
   tags: string[];
+  featured: boolean;
   published: boolean;
+  /** Blog byline (own writing). */
+  author: string | null;
+  /** Real publish timestamp — sortable; powers BlogPosting JSON-LD. */
+  published_at: string | null;
 }
 
 export interface Tool {

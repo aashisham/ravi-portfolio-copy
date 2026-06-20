@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ExternalLink, Loader2, AlertCircle, ClipboardCheck, Stethoscope } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { getArticleBySlug, getArticleRelations } from '../services/content/articlesService';
@@ -92,6 +92,11 @@ export default function ArticlePage() {
         </Link>
       </div>
     );
+  }
+
+  // ─── Blog posts now live at /blog/:slug — redirect old links ───
+  if (article && article.type === 'blog') {
+    return <Navigate to={`/blog/${article.slug}`} replace />;
   }
 
   // ─── Still resolving the article record ───

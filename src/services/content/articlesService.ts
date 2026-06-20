@@ -23,6 +23,56 @@ export async function getArticles(type?: ArticleType): Promise<Article[]> {
   return (data ?? []) as Article[];
 }
 
+/** Featured articles only — for the homepage "Latest Articles" section. */
+export async function getFeaturedArticles(): Promise<Article[]> {
+  const { data, error } = await supabase
+    .from('articles')
+    .select('*')
+    .eq('published', true)
+    .eq('featured', true)
+    .order('date', { ascending: false });
+
+  if (error) {
+    console.error('[articlesService] getFeaturedArticles', error);
+    return [];
+  }
+  return (data ?? []) as Article[];
+}
+
+/** Published blog posts (own writing), newest first — for /blog. */
+export async function getBlogPosts(): Promise<Article[]> {
+  const { data, error } = await supabase
+    .from('articles')
+    .select('*')
+    .eq('published', true)
+    .eq('type', 'blog')
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('date', { ascending: false });
+
+  if (error) {
+    console.error('[articlesService] getBlogPosts', error);
+    return [];
+  }
+  return (data ?? []) as Article[];
+}
+
+/** A single published blog post by slug (returns null if it isn't a blog). */
+export async function getBlogBySlug(slug: string): Promise<Article | null> {
+  const { data, error } = await supabase
+    .from('articles')
+    .select('*')
+    .eq('slug', slug)
+    .eq('type', 'blog')
+    .eq('published', true)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[articlesService] getBlogBySlug', error);
+    return null;
+  }
+  return (data as Article) ?? null;
+}
+
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
   const { data, error } = await supabase
     .from('articles')

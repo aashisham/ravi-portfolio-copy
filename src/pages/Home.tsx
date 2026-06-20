@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { getArticles } from '../services/content/articlesService';
+import { getFeaturedArticles } from '../services/content/articlesService';
 import { getVideos } from '../services/content/videosService';
 import { getFeaturedPhotos } from '../services/content/eventsService';
 import { getFeaturedServices } from '../services/content/servicesService';
@@ -48,7 +48,7 @@ export default function Home() {
   const totalArticlePages = Math.max(1, Math.ceil(allArticles.length / articlesPerPage));
 
   useEffect(() => {
-    getArticles().then(setAllArticles);
+    getFeaturedArticles().then(setAllArticles);
   }, []);
   const nextArticlePage = () => setArticlePage((p) => (p + 1) % totalArticlePages);
   const prevArticlePage = () => setArticlePage((p) => (p - 1 + totalArticlePages) % totalArticlePages);
@@ -270,27 +270,38 @@ export default function Home() {
               {Array.from({ length: totalArticlePages }).map((_, pageIdx) => (
                 <div key={pageIdx} className="w-full flex-shrink-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => (
-                      <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row">
-                        <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
-                          <img src={article.image ?? raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
-                        </div>
-                        <div className="p-5 flex flex-col justify-center">
-                          <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
-                          <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{article.description}</p>
-                          <p className="text-[10px] text-text-light font-sans mb-2">{article.source} · {article.date}</p>
-                          {article.type === 'research' ? (
-                            <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                    {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => {
+                      const cardInner = (
+                        <>
+                          <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
+                            <img src={article.image ?? raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="p-5 flex flex-col justify-center">
+                            <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
+                            <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{article.description}</p>
+                            <p className="text-[10px] text-text-light font-sans mb-2">{article.source} · {article.date}</p>
+                            <span className="text-xs text-accent font-sans font-medium group-hover:underline inline-flex items-center">
                               Read More <ArrowRight className="ml-1 w-3 h-3" />
-                            </a>
-                          ) : (
-                            <Link to={`/articles/${article.slug}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                              Read More <ArrowRight className="ml-1 w-3 h-3" />
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                            </span>
+                          </div>
+                        </>
+                      );
+                      const cardClass = "group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row";
+                      if (article.type === 'research') {
+                        return (
+                          <a key={idx} href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                            {cardInner}
+                          </a>
+                        );
+                      }
+                      // Blog posts → /blog/:slug; existing articles keep /articles/:slug.
+                      const to = article.type === 'blog' ? `/blog/${article.slug}` : `/articles/${article.slug}`;
+                      return (
+                        <Link key={idx} to={to} className={cardClass}>
+                          {cardInner}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               ))}

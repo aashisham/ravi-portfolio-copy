@@ -10,6 +10,8 @@ import Contact from './pages/Contact';
 import Research from './pages/Research';
 import WellnessCheck from './pages/WellnessCheck';
 import ArticlePage from './pages/ArticlePage';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 import Gallery from './pages/Gallery';
 
 import NotFound from './pages/NotFound';
@@ -36,6 +38,8 @@ function PublicSite() {
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServiceDetail />} />
         <Route path="/research" element={<Research />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/selfhelp" element={<WellnessCheck />} />

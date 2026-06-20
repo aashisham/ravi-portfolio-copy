@@ -21,6 +21,7 @@ export function Header() {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
+    { name: 'Blog', path: '/blog' },
     { name: 'Research', path: '/research' },
     { name: 'Gallery', path: '/gallery' },
     { name: 'Toolkit', path: '/selfhelp' },
