@@ -1,17 +1,28 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Loader2, ClipboardCheck, ArrowRight } from 'lucide-react';
+import { Loader2, ClipboardCheck, ArrowRight, Download, ExternalLink, FileText, Image as ImageIcon, BarChart3, File } from 'lucide-react';
 import { getScreeningTools } from '../services/content/toolsService';
+import { getResources, resourceHref } from '../services/content/resourcesService';
 import { Seo } from '../components/Seo';
-import type { Tool } from '../types/content';
+import type { Tool, Resource } from '../types/content';
+
+const RESOURCE_ICON: Record<Resource['category'], typeof FileText> = {
+  pdf: FileText,
+  image: ImageIcon,
+  chart: BarChart3,
+  document: FileText,
+  other: File,
+};
 
 export default function Toolkit() {
   const [tools, setTools] = useState<Tool[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getScreeningTools().then((t) => {
+    Promise.all([getScreeningTools(), getResources()]).then(([t, r]) => {
       setTools(t);
+      setResources(r);
       setLoading(false);
     });
   }, []);
@@ -69,6 +80,39 @@ export default function Toolkit() {
                 </div>
               </Link>
             ))}
+          </div>
+        )}
+
+        {/* Resources */}
+        {!loading && resources.length > 0 && (
+          <div className="mt-16">
+            <h2 className="text-2xl font-serif font-bold text-accent mb-2">Resources</h2>
+            <p className="text-sm text-text-body font-sans mb-6">Helpful guides, charts, and worksheets to download or open.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {resources.map((r) => {
+                const Icon = RESOURCE_ICON[r.category] ?? File;
+                const isLink = r.source === 'link';
+                return (
+                  <a
+                    key={r.id}
+                    href={resourceHref(r)}
+                    {...(isLink ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="group bg-white rounded-xl p-5 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 flex items-start gap-4"
+                  >
+                    <div className="w-11 h-11 rounded-full bg-accent/10 text-accent flex items-center justify-center flex-shrink-0">
+                      <Icon size={20} />
+                    </div>
+                    <div className="min-w-0 flex-grow">
+                      <h3 className="text-sm font-serif font-bold text-text-heading mb-1 group-hover:text-accent transition-colors line-clamp-2">{r.title}</h3>
+                      {r.description && <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{r.description}</p>}
+                      <span className="text-xs text-accent font-sans font-medium inline-flex items-center">
+                        {isLink ? <>Open <ExternalLink className="ml-1 w-3 h-3" /></> : <>Download <Download className="ml-1 w-3 h-3" /></>}
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

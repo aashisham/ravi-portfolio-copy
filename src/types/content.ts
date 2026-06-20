@@ -135,6 +135,23 @@ export interface EventItem {
   photos?: EventPhoto[];
 }
 
+export type ResourceCategory = 'pdf' | 'image' | 'chart' | 'document' | 'other';
+export type ResourceSource = 'upload' | 'link';
+
+/** A downloadable resource — an uploaded file or an external link. */
+export interface Resource {
+  id: string;
+  title: string;
+  description: string | null;
+  category: ResourceCategory;
+  source: ResourceSource;
+  /** Storage public URL (uploads) or external link. */
+  url: string;
+  file_name: string | null;
+  sort_order: number;
+  published: boolean;
+}
+
 export type LeadStatus = 'new' | 'need_follow_up' | 'followed_up' | 'closed';
 
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {

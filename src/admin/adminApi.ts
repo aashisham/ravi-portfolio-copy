@@ -17,6 +17,7 @@ export type TableName =
   | 'videos'
   | 'testimonials'
   | 'mood_options'
+  | 'resources'
   | 'contact_submissions'
   | 'assessment_results';
 
