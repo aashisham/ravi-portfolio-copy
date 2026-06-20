@@ -270,7 +270,7 @@ export default function Home() {
                     {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => (
                       <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row">
                         <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
-                          <img src={article.image ?? raviConference} alt={article.title} className="w-full h-full object-cover" />
+                          <img src={article.image ?? raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
                         </div>
                         <div className="p-5 flex flex-col justify-center">
                           <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>

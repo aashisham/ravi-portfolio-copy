@@ -92,6 +92,8 @@ export function ArticlesAdmin() {
           <TextField label="Original URL" value={e.original_url || ''} onChange={(v) => set({ original_url: v })} placeholder="https://…" />
           <TagsField label="Tags" value={e.tags || []} onChange={(v) => set({ tags: v })} />
           <ImageField label="Image" value={e.image || null} folder="articles" onChange={(url) => set({ image: url })} />
+          <TextField label="Image alt text" value={e.image_alt || ''} onChange={(v) => set({ image_alt: v })} placeholder="Describe the image (accessibility & SEO)" />
+          <TextField label="Image caption" value={e.image_caption || ''} onChange={(v) => set({ image_caption: v })} placeholder="Optional caption" />
           {e.type !== 'research' && (
             <div>
               <label className="block text-sm font-sans font-medium text-text-heading mb-1">Body</label>

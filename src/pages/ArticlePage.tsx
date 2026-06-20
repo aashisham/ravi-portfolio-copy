@@ -111,6 +111,7 @@ export default function ArticlePage() {
         path={`/articles/${article.slug}`}
         description={article.description || undefined}
         image={article.image || undefined}
+        imageAlt={article.image_alt || article.title}
         type="article"
       />
       {/* ─── Sticky Article Header ─── */}

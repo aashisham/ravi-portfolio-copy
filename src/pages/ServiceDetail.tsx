@@ -74,7 +74,12 @@ export default function ServiceDetail() {
           {/* Main body */}
           <div className="lg:col-span-2">
             {service.hero_image && (
-              <img src={service.hero_image} alt={service.title} className="rounded-2xl shadow-card w-full object-cover h-64 mb-8" />
+              <figure className="mb-8">
+                <img src={service.hero_image} alt={service.image_alt || service.title} className="rounded-2xl shadow-card w-full object-cover h-64" />
+                {service.image_caption && (
+                  <figcaption className="mt-2 text-sm text-text-light font-sans italic text-center">{service.image_caption}</figcaption>
+                )}
+              </figure>
             )}
             {service.body && (
               <div

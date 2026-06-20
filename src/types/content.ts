@@ -11,6 +11,8 @@ export interface Service {
   summary: string | null;
   body: string | null;
   hero_image: string | null;
+  image_alt: string | null;
+  image_caption: string | null;
   icon: string | null;
   sort_order: number;
   published: boolean;
@@ -23,6 +25,8 @@ export interface Program {
   summary: string | null;
   body: string | null;
   image: string | null;
+  image_alt: string | null;
+  image_caption: string | null;
   sort_order: number;
   published: boolean;
 }
@@ -35,6 +39,8 @@ export interface Article {
   title: string;
   body: string | null;
   image: string | null;
+  image_alt: string | null;
+  image_caption: string | null;
   description: string | null;
   source: string | null;
   date: string | null;
