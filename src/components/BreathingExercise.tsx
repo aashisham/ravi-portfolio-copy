@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { Play, RotateCcw, Wind, Sparkles, Bird, CloudRain, Waves, VolumeX } from 'lucide-react';
+import { Play, RotateCcw, Wind, Sparkles, Bird, CloudRain, Waves, VolumeX, Minus, Plus } from 'lucide-react';
+
+const MIN_SECONDS = 4;
+const MAX_SECONDS = 10;
 
 type Phase = 'setup' | 'active' | 'completed';
 type Music = 'Birds' | 'Rainfall' | 'Water Flow' | 'None';
@@ -27,6 +30,7 @@ export function BreathingExercise() {
   const [currentCycle, setCurrentCycle] = useState(1);
   const [breathState, setBreathState] = useState<Breath>('Inhale');
   const [visible, setVisible] = useState(false);
+  const [count, setCount] = useState(duration);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const musicSrc = MUSIC_OPTIONS.find((m) => m.id === music)?.src ?? null;
@@ -61,6 +65,18 @@ export function BreathingExercise() {
     const id = setTimeout(() => setVisible(true), 50);
     return () => clearTimeout(id);
   }, [phase]);
+
+  // Per-step countdown shown on the orb: counts from `duration` down to 0.
+  useEffect(() => {
+    if (phase !== 'active') return;
+    const start = performance.now();
+    setCount(duration);
+    const id = setInterval(() => {
+      const elapsed = (performance.now() - start) / 1000;
+      setCount(Math.min(duration, Math.max(0, Math.round(duration - elapsed))));
+    }, 100);
+    return () => clearInterval(id);
+  }, [phase, breathState, currentCycle, duration]);
 
   // ── Ambient audio: play while active, stop otherwise ──
   useEffect(() => {
@@ -111,23 +127,32 @@ export function BreathingExercise() {
               Find a quiet space, sit comfortably, and relax your shoulders.
             </p>
 
-            {/* Duration */}
-            <div className="mb-7 text-left">
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-sans font-medium text-text-heading">Seconds per breath phase</label>
-                <span className="text-sm font-sans font-bold text-brand">{duration}s</span>
-              </div>
-              <input
-                type="range"
-                min={3}
-                max={8}
-                step={1}
-                value={duration}
-                onChange={(e) => setDuration(parseInt(e.target.value, 10))}
-                className="w-full accent-brand cursor-pointer"
-              />
-              <div className="flex justify-between text-[10px] text-text-light font-sans mt-1">
-                <span>3s</span><span>8s</span>
+            {/* Duration stepper */}
+            <div className="mb-7">
+              <label className="text-sm font-sans font-medium text-text-heading block mb-3">Seconds per breath phase</label>
+              <div className="flex items-center justify-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => setDuration((d) => Math.max(MIN_SECONDS, d - 1))}
+                  disabled={duration <= MIN_SECONDS}
+                  aria-label="Decrease seconds"
+                  className="w-11 h-11 rounded-full border-2 border-gray-200 text-text-body flex items-center justify-center hover:border-brand hover:text-brand disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-text-body transition-colors"
+                >
+                  <Minus size={18} />
+                </button>
+                <div className="w-20 text-center">
+                  <span className="text-4xl font-serif font-bold text-brand leading-none">{duration}</span>
+                  <span className="block text-[11px] text-text-light font-sans mt-1">seconds</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDuration((d) => Math.min(MAX_SECONDS, d + 1))}
+                  disabled={duration >= MAX_SECONDS}
+                  aria-label="Increase seconds"
+                  className="w-11 h-11 rounded-full border-2 border-gray-200 text-text-body flex items-center justify-center hover:border-brand hover:text-brand disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:text-text-body transition-colors"
+                >
+                  <Plus size={18} />
+                </button>
               </div>
             </div>
 
@@ -199,6 +224,10 @@ export function BreathingExercise() {
                   transition: `transform ${duration}s ease-in-out`,
                 }}
               />
+              {/* Countdown (constant size, not scaled) */}
+              <span className="relative z-10 text-white font-serif text-4xl md:text-5xl font-bold drop-shadow tabular-nums">
+                {count}
+              </span>
             </div>
 
             <button
