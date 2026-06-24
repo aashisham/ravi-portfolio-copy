@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Play, RotateCcw, Wind, Sparkles, Bird, CloudRain, Waves, VolumeX, Minus, Plus } from 'lucide-react';
+import { Play, RotateCcw, Wind, Sparkles, Bird, CloudRain, Waves, VolumeX, Minus, Plus, Share2 } from 'lucide-react';
 
 const MIN_SECONDS = 4;
 const MAX_SECONDS = 10;
@@ -31,6 +31,7 @@ export function BreathingExercise() {
   const [breathState, setBreathState] = useState<Breath>('Inhale');
   const [visible, setVisible] = useState(false);
   const [count, setCount] = useState(duration);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const musicSrc = MUSIC_OPTIONS.find((m) => m.id === music)?.src ?? null;
@@ -103,6 +104,25 @@ export function BreathingExercise() {
     setCurrentCycle(1);
     setBreathState('Inhale');
     setVisible(false);
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: 'Breathing Exercise',
+      text: 'This short guided breathing exercise helped me feel calmer — it might help you too.',
+      url: `${window.location.origin}/selfhelp/breathe`,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        setShareMsg('Link copied to clipboard!');
+        setTimeout(() => setShareMsg(null), 2500);
+      }
+    } catch {
+      /* user cancelled the share sheet — ignore */
+    }
   };
 
   const expanded = visible && (breathState === 'Inhale' || breathState === 'Hold');
@@ -246,8 +266,12 @@ export function BreathingExercise() {
             <div className="w-20 h-20 rounded-full bg-white/70 flex items-center justify-center mx-auto mb-6 text-brand shadow-soft">
               <Sparkles size={36} />
             </div>
-            <h3 className="text-2xl md:text-3xl font-serif font-bold text-text-heading mb-3">Congrats for doing this.</h3>
-            <p className="text-text-body font-sans mb-8 leading-relaxed">Thanks for relaxing yourself.</p>
+            <h3 className="text-2xl md:text-3xl font-serif font-bold mb-3 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 bg-clip-text text-transparent">
+              Congrats for taking some time for yourself.
+            </h3>
+            <p className="text-[#b06a4e] font-sans mb-8 leading-relaxed">
+              A few mindful breaths can make a real difference. Come back whenever you need a moment of calm.
+            </p>
             <button
               type="button"
               onClick={reset}
@@ -255,6 +279,19 @@ export function BreathingExercise() {
             >
               <RotateCcw size={18} /> Start Over
             </button>
+
+            {/* Share */}
+            <div className="mt-8 pt-6 border-t border-brand/10">
+              <p className="text-sm text-text-body font-sans mb-3">Share it with someone who you think needs a calmer moment.</p>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-2 text-sm font-sans font-medium text-accent hover:text-accent-hover transition-colors"
+              >
+                <Share2 className="w-4 h-4" /> Share this breathing exercise
+              </button>
+              {shareMsg && <p className="text-xs text-sage-dark font-sans mt-2">{shareMsg}</p>}
+            </div>
           </div>
         )}
       </div>
