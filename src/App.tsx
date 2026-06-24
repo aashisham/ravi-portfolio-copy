@@ -9,6 +9,7 @@ import ProgramDetail from './pages/ProgramDetail';
 import Contact from './pages/Contact';
 import Research from './pages/Research';
 import Toolkit from './pages/Toolkit';
+import Breathe from './pages/Breathe';
 import ScreeningTool from './pages/ScreeningTool';
 import ArticlePage from './pages/ArticlePage';
 import Blog from './pages/Blog';
@@ -44,6 +45,7 @@ function PublicSite() {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/selfhelp" element={<Toolkit />} />
+        <Route path="/selfhelp/breathe" element={<Breathe />} />
         <Route path="/selfhelp/:slug" element={<ScreeningTool />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
         <Route path="*" element={<NotFound />} />
