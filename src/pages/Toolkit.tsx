@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Loader2, ClipboardCheck, ArrowRight, Download, ExternalLink, FileText, Image as ImageIcon, BarChart3, File } from 'lucide-react';
+import { Loader2, ClipboardCheck, ArrowRight, Download, ExternalLink, FileText, Image as ImageIcon, BarChart3, File, Wind } from 'lucide-react';
 import { getScreeningTools } from '../services/content/toolsService';
 import { getResources, resourceHref } from '../services/content/resourcesService';
 import { Seo } from '../components/Seo';
@@ -82,6 +82,27 @@ export default function Toolkit() {
             ))}
           </div>
         )}
+
+        {/* Breathing exercise */}
+        <div className="mt-16">
+          <h2 className="text-2xl font-serif font-bold text-accent mb-2">Breathing Exercise</h2>
+          <p className="text-sm text-text-body font-sans mb-6">A short guided breathing exercise to help you slow down, relax, and reset.</p>
+          <Link
+            to="/selfhelp/breathe"
+            className="group flex items-center gap-5 rounded-2xl p-6 md:p-8 border border-brand/10 bg-gradient-to-br from-[#FCF5FC] via-[#F3ECFA] to-[#EAF2F4] hover:shadow-card transition-all duration-300"
+          >
+            <div className="w-16 h-16 rounded-full bg-white/70 flex items-center justify-center text-brand shadow-soft flex-shrink-0">
+              <Wind size={28} />
+            </div>
+            <div className="flex-grow min-w-0">
+              <h3 className="text-lg font-serif font-bold text-text-heading group-hover:text-accent transition-colors">Guided Breathing</h3>
+              <p className="text-sm text-text-body font-sans">Three calming cycles with an adjustable pace and ambient sound.</p>
+            </div>
+            <span className="text-sm text-accent font-sans font-medium inline-flex items-center flex-shrink-0">
+              Begin <ArrowRight className="ml-1 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </span>
+          </Link>
+        </div>
 
         {/* Resources */}
         {!loading && resources.length > 0 && (

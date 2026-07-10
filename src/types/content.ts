@@ -189,13 +189,31 @@ export interface AssessmentResult {
   created_at: string;
 }
 
+export type ReviewSource = 'patient' | 'google';
+
 export interface Testimonial {
   id: string;
   quote: string;
   author: string;
   location: string | null;
+  source: ReviewSource;
+  /** 1–5 stars, or null for a text-only quote. */
+  rating: number | null;
+  review_date: string | null;
+  avatar_url: string | null;
+  featured: boolean;
   sort_order: number;
   published: boolean;
+}
+
+/** Manually-maintained Google review aggregate for the summary badge. */
+export interface GoogleReviewSummary {
+  rating: number;
+  count: number;
+  /** Profile / read-all-reviews link. */
+  url: string;
+  /** Direct "leave a review" link (opens Google's write dialog). */
+  review_url?: string;
 }
 
 export interface MoodOption {
