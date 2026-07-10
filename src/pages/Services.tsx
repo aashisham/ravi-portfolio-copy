@@ -1,39 +1,11 @@
-import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import {
-  Brain,
-  Smile,
-  CloudRain,
-  Shield,
-  Activity,
-  HeartPulse,
-  Sparkles,
-  Loader2,
-  type LucideIcon,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { getServices } from '../services/content/servicesService';
+import { serviceIcon, serviceTint } from '../lib/servicePresentation';
 import { Seo } from '../components/Seo';
 import type { Service } from '../types/content';
-
-// Map the `icon` column (a lucide icon name) to a component.
-const ICONS: Record<string, LucideIcon> = {
-  Brain,
-  Smile,
-  CloudRain,
-  Shield,
-  Activity,
-  HeartPulse,
-};
-
-// Rotating accent palette so cards keep their watercolor variety without
-// storing presentation in the DB.
-const TINTS = [
-  { tint: 'border-l-[#7FB685]', iconBg: 'bg-svc-green', text: 'text-[#5A8A5E]' },
-  { tint: 'border-l-[#6A98B0]', iconBg: 'bg-svc-blue', text: 'text-[#4A7A8F]' },
-  { tint: 'border-l-[#C4859A]', iconBg: 'bg-svc-pink', text: 'text-[#A0607A]' },
-];
 
 export default function Services() {
   const [services, setServices] = useState<Service[]>([]);
@@ -61,7 +33,7 @@ export default function Services() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         {loading && (
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-accent animate-spin" /></div>
         )}
@@ -70,19 +42,19 @@ export default function Services() {
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => {
-            const palette = TINTS[index % TINTS.length];
-            const Icon = (service.icon && ICONS[service.icon]) || Sparkles;
+            const palette = serviceTint(index);
+            const Icon = serviceIcon(service.icon);
             return (
-              <Card key={service.id} hoverEffect className={`h-full flex flex-col p-6 border-l-4 ${palette.tint}`}>
-                <div className={`w-12 h-12 ${palette.iconBg} rounded-full flex items-center justify-center mb-4`}>
-                  <Icon className={`w-7 h-7 ${palette.text}`} />
+              <div key={service.id} className={`${palette.bg} rounded-xl p-6 h-full flex flex-col transition-all duration-300 hover:shadow-card hover:-translate-y-1`}>
+                <div className="w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4">
+                  <Icon className={`w-7 h-7 ${palette.iconColor}`} />
                 </div>
-                <h3 className="text-lg font-serif font-bold text-text-heading mb-2">{service.title}</h3>
+                <h3 className="text-lg font-serif font-bold text-accent mb-2">{service.title}</h3>
                 <p className="text-sm text-text-body font-sans font-medium mb-5 flex-grow">{service.summary}</p>
                 <Link to={`/services/${service.slug}`}>
                   <Button variant="outline" fullWidth className="text-sm">Learn More</Button>
                 </Link>
-              </Card>
+              </div>
             );
           })}
         </div>

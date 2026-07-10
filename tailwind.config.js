@@ -7,50 +7,54 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand palette — Client requested #E9BCEC
+        // Brand palette — purple/lavender from HTML reference
         brand: {
-          DEFAULT: '#E9BCEC',    // Soft pastel pink/lavender
-          light: '#F8EEF8',      // Very soft tint for backgrounds
-          dark: '#D0A3D0',       // Darker tone for borders
+          DEFAULT: '#786ea3',    // Brand / primary purple
+          light: '#aa73cb',      // Lighter brand purple
+          dark: '#5f527a',       // Darker tone for borders
         },
-        // Primary palette — extracted from reference image
+        // Primary palette — heading brown set
         primary: {
-          DEFAULT: '#2C3E50',    // Dark navy headings
-          light: '#3D5266',
-          dark: '#1A252F',
+          DEFAULT: '#4A3B32',    // Heading brown
+          light: '#6B5A4E',
+          dark: '#3A2E27',
         },
         accent: {
-          DEFAULT: '#3B5E5A',    // Deep forest-teal (CTA buttons)
-          light: '#4A706B',
-          dark: '#2E4A47',
-          hover: '#2E4A47',
+          DEFAULT: '#bd4488',    // Accent pink (headings / CTA)
+          light: '#cf6aa3',
+          dark: '#bd4387',
+          hover: '#a63a76',
         },
         sage: {
-          DEFAULT: '#7A9E96',    // Muted sage (secondary / banner end)
-          light: '#8FB7AE',
-          dark: '#5B7B7A',      // About banner start
+          DEFAULT: '#5f527a',    // Sage (muted purple)
+          light: '#7a6e9a',
+          dark: '#4a4060',
         },
         // Backgrounds
-        cream: '#FCF5FC',        // Main site background — a very soft shade of the #E9BCEC primary theme
+        cream: '#FCF9F2',        // Main site background — warm cream
         // Service card tints
-        'svc-green': '#E8EFE8',  // Soft sage tint
-        'svc-blue': '#DEEAF1',   // Soft blue tint
-        'svc-pink': '#F5E2E8',   // Soft rose tint
+        'svc-green': '#E8EFE8',  // Soft mint green
+        'svc-blue': '#DEEAF1',   // Soft sky blue
+        'svc-pink': '#F5E2E8',   // Soft mauve/pink
+        // Service card icon colors
+        'svc-green-icon': '#5A8A5E',
+        'svc-blue-icon': '#4A7A8F',
+        'svc-pink-icon': '#A0607A',
         // Accent backgrounds
-        'warm-rose': '#FAE8E8',  // Testimonial blush background
+        'warm-rose': '#F5E2E8',  // Testimonial blush background
         // About banner gradient
-        'about-start': '#5B7B7A',
-        'about-end': '#7A9E96',
+        'about-start': '#5f527a',
+        'about-end': '#786ea3',
         // Text
-        'text-heading': '#2C3E50',
-        'text-body': '#5D6D7E',
-        'text-light': '#8B9DAF',
+        'text-heading': '#4A3B32',
+        'text-body': '#6B5A4E',
+        'text-light': '#A39183',
         white: '#ffffff',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['Playfair Display', 'Georgia', 'serif'],
-        header: ['Noto Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        serif: ['Comfortaa', 'cursive'],
+        header: ['Comfortaa', 'cursive'],
       },
       boxShadow: {
         'card': '0 2px 16px rgba(0,0,0,0.06)',

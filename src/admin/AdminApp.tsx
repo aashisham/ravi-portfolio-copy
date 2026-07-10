@@ -8,6 +8,7 @@ import { ArticlesAdmin } from './pages/ArticlesAdmin';
 import { ServicesAdmin } from './pages/ServicesAdmin';
 import { ProgramsAdmin } from './pages/ProgramsAdmin';
 import { ToolsAdmin } from './pages/ToolsAdmin';
+import { ResourcesAdmin } from './pages/ResourcesAdmin';
 import { EventsAdmin } from './pages/EventsAdmin';
 import { VideosAdmin } from './pages/VideosAdmin';
 import { TestimonialsAdmin } from './pages/TestimonialsAdmin';
@@ -45,6 +46,7 @@ export default function AdminApp() {
         <Route path="services" element={<ServicesAdmin />} />
         <Route path="programs" element={<ProgramsAdmin />} />
         <Route path="tools" element={<ToolsAdmin />} />
+        <Route path="resources" element={<ResourcesAdmin />} />
         <Route path="events" element={<EventsAdmin />} />
         <Route path="videos" element={<VideosAdmin />} />
         <Route path="testimonials" element={<TestimonialsAdmin />} />

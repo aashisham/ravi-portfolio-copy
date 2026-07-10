@@ -8,8 +8,12 @@ import ServiceDetail from './pages/ServiceDetail';
 import ProgramDetail from './pages/ProgramDetail';
 import Contact from './pages/Contact';
 import Research from './pages/Research';
-import WellnessCheck from './pages/WellnessCheck';
+import Toolkit from './pages/Toolkit';
+import Breathe from './pages/Breathe';
+import ScreeningTool from './pages/ScreeningTool';
 import ArticlePage from './pages/ArticlePage';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 import Gallery from './pages/Gallery';
 
 import NotFound from './pages/NotFound';
@@ -36,9 +40,13 @@ function PublicSite() {
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServiceDetail />} />
         <Route path="/research" element={<Research />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/selfhelp" element={<WellnessCheck />} />
+        <Route path="/selfhelp" element={<Toolkit />} />
+        <Route path="/selfhelp/breathe" element={<Breathe />} />
+        <Route path="/selfhelp/:slug" element={<ScreeningTool />} />
         <Route path="/articles/:slug" element={<ArticlePage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

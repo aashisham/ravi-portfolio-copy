@@ -64,9 +64,18 @@ export function EventsAdmin() {
       event_id: editing.id,
       image_url: url,
       caption: '',
+      alt_text: '',
       sort_order: photos.length,
     });
     await loadPhotos(editing.id);
+  };
+
+  // Update alt text locally as the admin types; persist on blur.
+  const setAltLocal = (id: string, alt_text: string) =>
+    setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, alt_text } : p)));
+
+  const saveAlt = async (p: EventPhoto) => {
+    await upsertRow('event_photos', { id: p.id, alt_text: p.alt_text ?? '' });
   };
 
   const removePhoto = async (id: string) => {
@@ -116,23 +125,34 @@ export function EventsAdmin() {
             <h2 className="text-lg font-serif font-bold text-text-heading mb-4">Photos</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
               {photos.map((p) => (
-                <div key={p.id} className="relative">
-                  <img src={p.image_url} alt={p.caption || ''} className="w-full h-28 object-cover rounded-lg border border-gray-200" />
-                  <button
-                    type="button"
-                    title={p.featured ? 'Featured on homepage' : 'Feature on homepage'}
-                    onClick={() => toggleFeatured(p)}
-                    className="absolute top-1 left-1 bg-white/90 rounded-full p-1 shadow border border-gray-200 hover:scale-110 transition-transform"
-                  >
-                    <Star size={14} className={p.featured ? 'text-amber-500 fill-amber-500' : 'text-text-light'} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(p.id)}
-                    className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow border border-gray-200 text-text-light hover:text-red-500"
-                  >
-                    <X size={14} />
-                  </button>
+                <div key={p.id}>
+                  <div className="relative">
+                    <img src={p.image_url} alt={p.alt_text || p.caption || ''} className="w-full h-28 object-cover rounded-lg border border-gray-200" />
+                    <button
+                      type="button"
+                      title={p.featured ? 'Featured on homepage' : 'Feature on homepage'}
+                      onClick={() => toggleFeatured(p)}
+                      className="absolute top-1 left-1 bg-white/90 rounded-full p-1 shadow border border-gray-200 hover:scale-110 transition-transform"
+                    >
+                      <Star size={14} className={p.featured ? 'text-amber-500 fill-amber-500' : 'text-text-light'} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(p.id)}
+                      className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow border border-gray-200 text-text-light hover:text-red-500"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={p.alt_text || ''}
+                    onChange={(e) => setAltLocal(p.id, e.target.value)}
+                    onBlur={() => saveAlt(p)}
+                    placeholder="Alt text (describe the image)"
+                    title="Alt text — used for accessibility and SEO"
+                    className="mt-1.5 w-full text-xs font-sans px-2 py-1 rounded-md border border-gray-200 focus:border-accent focus:outline-none"
+                  />
                 </div>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Camera, X, Loader2 } from 'lucide-react';
 import { getEvents } from '../services/content/eventsService';
 import { Seo } from '../components/Seo';
@@ -7,7 +8,8 @@ import type { EventItem } from '../types/content';
 export default function Gallery() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; caption: string; alt: string } | null>(null);
+  const location = useLocation();
 
   useEffect(() => {
     getEvents().then((e) => {
@@ -16,6 +18,14 @@ export default function Gallery() {
       setLoading(false);
     });
   }, []);
+
+  // After events render, scroll to the event referenced by the URL hash
+  // (e.g. /gallery#event-<id> from the homepage Social Events strip).
+  useEffect(() => {
+    if (loading || !location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [loading, location.hash, events.length]);
 
   return (
     <div className="bg-cream min-h-screen pb-20">
@@ -45,7 +55,7 @@ export default function Gallery() {
         ) : (
           <div className="space-y-14">
             {events.map((event) => (
-              <div key={event.id}>
+              <div key={event.id} id={`event-${event.id}`} className="scroll-mt-28">
                 <div className="flex items-baseline justify-between mb-5 border-l-4 border-accent pl-4">
                   <h2 className="text-xl font-serif font-bold text-text-heading">{event.title}</h2>
                   {event.event_date && (
@@ -61,10 +71,10 @@ export default function Gallery() {
                   {event.photos!.map((photo) => (
                     <button
                       key={photo.id}
-                      onClick={() => setLightbox({ src: photo.image_url, caption: photo.caption || event.title })}
+                      onClick={() => setLightbox({ src: photo.image_url, caption: photo.caption || event.title, alt: photo.alt_text || photo.caption || event.title })}
                       className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft relative group"
                     >
-                      <img src={photo.image_url} alt={photo.caption || event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={photo.image_url} alt={photo.alt_text || photo.caption || event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       {photo.caption && (
                         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-3 pt-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                           <p className="text-white text-xs font-sans truncate text-left">{photo.caption}</p>
@@ -89,7 +99,7 @@ export default function Gallery() {
             <X size={28} />
           </button>
           <figure className="max-w-4xl max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
-            <img src={lightbox.src} alt={lightbox.caption} className="max-h-[80vh] w-auto rounded-lg" />
+            <img src={lightbox.src} alt={lightbox.alt} className="max-h-[80vh] w-auto rounded-lg" />
             {lightbox.caption && <figcaption className="text-white/80 text-sm font-sans text-center mt-3">{lightbox.caption}</figcaption>}
           </figure>
         </div>

@@ -1,13 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brain, CloudRain, Shield, HeartPulse, Activity, Smile, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ClipboardCheck, Play, Camera } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { getArticles } from '../services/content/articlesService';
+import { getFeaturedArticles } from '../services/content/articlesService';
 import { getVideos } from '../services/content/videosService';
 import { getFeaturedPhotos } from '../services/content/eventsService';
-import { getTestimonials, getMoodOptions } from '../services/content/miscContentService';
+import { getFeaturedServices } from '../services/content/servicesService';
+import { getMoodOptions } from '../services/content/miscContentService';
+import { serviceIcon, serviceTint } from '../lib/servicePresentation';
+import { articleLink } from '../lib/articleLink';
 import { Seo, physicianJsonLd } from '../components/Seo';
-import type { Article, Video, Testimonial, MoodOption } from '../types/content';
+import { CommunitySection } from '../components/CommunitySection';
+import { ReviewsSection } from '../components/ReviewsSection';
+import type { Article, Video, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
 
@@ -46,37 +51,23 @@ export default function Home() {
   const totalArticlePages = Math.max(1, Math.ceil(allArticles.length / articlesPerPage));
 
   useEffect(() => {
-    getArticles().then(setAllArticles);
+    getFeaturedArticles().then(setAllArticles);
   }, []);
   const nextArticlePage = () => setArticlePage((p) => (p + 1) % totalArticlePages);
   const prevArticlePage = () => setArticlePage((p) => (p - 1 + totalArticlePages) % totalArticlePages);
 
-  // ─── Testimonials (auto-rotate every 5.5s) ───
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  useEffect(() => {
-    getTestimonials().then(setTestimonials);
-  }, []);
-  const nextTestimonial = useCallback(
-    () => setTestimonialIndex((p) => (testimonials.length ? (p + 1) % testimonials.length : 0)),
-    [testimonials.length]
-  );
-  const prevTestimonial = () =>
-    setTestimonialIndex((p) => (testimonials.length ? (p - 1 + testimonials.length) % testimonials.length : 0));
-
-  useEffect(() => {
-    if (testimonials.length <= 1) return;
-    const timer = setInterval(nextTestimonial, 5500);
-    return () => clearInterval(timer);
-  }, [nextTestimonial, testimonials.length]);
-
   // ─── Photo gallery: featured event photos from the backend ───
   const [galleryOffset, setGalleryOffset] = useState(0);
-  const [photos, setPhotos] = useState<{ src: string; caption: string }[]>([]);
+  const [photos, setPhotos] = useState<{ src: string; caption: string; alt: string; eventId: string }[]>([]);
 
   useEffect(() => {
     getFeaturedPhotos().then((ps) =>
-      setPhotos(ps.map((p) => ({ src: p.image_url, caption: p.caption || p.event_title || '' })))
+      setPhotos(ps.map((p) => ({
+        src: p.image_url,
+        caption: p.caption || p.event_title || '',
+        alt: p.alt_text || p.caption || p.event_title || '',
+        eventId: p.event_id,
+      })))
     );
   }, []);
 
@@ -90,15 +81,11 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [advanceGallery, photos.length]);
 
-  // ─── Services (trimmed) ───
-  const services = [
-    { icon: <Brain className="w-7 h-7" />, title: "Anxiety Disorders", summary: "CBT and medication for anxiety, panic attacks, and phobias.", bg: 'bg-[#E8EFE8]', iconColor: 'text-[#5A8A5E]' },
-    { icon: <CloudRain className="w-7 h-7" />, title: "Mood Disorders", summary: "Comprehensive treatment for depression and bipolar disorder.", bg: 'bg-[#DEEAF1]', iconColor: 'text-[#4A7A8F]' },
-    { icon: <Shield className="w-7 h-7" />, title: "Trauma & PTSD", summary: "Evidence-based trauma-informed care and reintegration.", bg: 'bg-[#F5E2E8]', iconColor: 'text-[#A0607A]' },
-    { icon: <HeartPulse className="w-7 h-7" />, title: "Psychosomatic Disorders", summary: "Treating mind-body symptoms like stress headaches and gut issues.", bg: 'bg-[#E8EFE8]', iconColor: 'text-[#5A8A5E]' },
-    { icon: <Activity className="w-7 h-7" />, title: "De-addiction", summary: "Detox support, relapse prevention, and family therapy.", bg: 'bg-[#DEEAF1]', iconColor: 'text-[#4A7A8F]' },
-    { icon: <Smile className="w-7 h-7" />, title: "Child & Adolescent Psychiatry", summary: "ADHD, autism spectrum, and behavioral support for youth.", bg: 'bg-[#F5E2E8]', iconColor: 'text-[#A0607A]' },
-  ];
+  // ─── Services (featured, from the backend) ───
+  const [services, setServices] = useState<Service[]>([]);
+  useEffect(() => {
+    getFeaturedServices().then(setServices);
+  }, []);
 
   // ─── Videos (backend-managed) ───
   const [videos, setVideos] = useState<Video[]>([]);
@@ -140,7 +127,7 @@ export default function Home() {
           <div className="text-center relative z-10 px-4 max-w-lg mx-auto">
             {!emojiResponse ? (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-text-heading mb-3">How are you feeling today?</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-accent mb-3">How are you feeling today?</h2>
                 <p className="text-text-body font-sans mb-10 text-sm">Your well-being matters to us. Let us know how you're doing.</p>
                 <div className="flex justify-center gap-4 md:gap-6">
                   {emojis.map((e) => (
@@ -173,7 +160,7 @@ export default function Home() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             <div className="lg:w-1/2 space-y-5">
-              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-serif font-bold leading-tight text-text-heading">
+              <h1 className="text-4xl lg:text-5xl xl:text-6xl font-serif font-bold leading-tight text-accent">
                 Dr. Ravi Raj Timasina
               </h1>
               <p className="text-lg text-text-body font-serif italic">Consultant Psychiatrist</p>
@@ -211,24 +198,29 @@ export default function Home() {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-serif font-bold text-text-heading mb-2">Clinical Services</h2>
+            <h2 className="text-3xl font-serif font-bold text-accent mb-2">Clinical Services</h2>
             <p className="text-text-body font-sans text-sm max-w-xl mx-auto">
               Expert diagnosis and treatment for a wide range of mental health conditions.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {services.map((s, i) => (
-              <div
-                key={i}
-                className={`${s.bg} rounded-xl p-6 transition-all duration-300 hover:shadow-card hover:-translate-y-1`}
-              >
-                <div className={`w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4 ${s.iconColor}`}>
-                  {s.icon}
-                </div>
-                <h3 className="text-base font-serif font-bold text-text-heading mb-2">{s.title}</h3>
-                <p className="text-xs text-text-body font-sans leading-relaxed">{s.summary}</p>
-              </div>
-            ))}
+            {services.map((service, i) => {
+              const palette = serviceTint(i);
+              const Icon = serviceIcon(service.icon);
+              return (
+                <Link
+                  key={service.id}
+                  to={`/services/${service.slug}`}
+                  className={`block ${palette.bg} rounded-xl p-6 transition-all duration-300 hover:shadow-card hover:-translate-y-1`}
+                >
+                  <div className={`w-12 h-12 bg-white/60 rounded-full flex items-center justify-center mb-4 ${palette.iconColor}`}>
+                    <Icon className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-base font-serif font-bold text-accent mb-2">{service.title}</h3>
+                  <p className="text-xs text-text-body font-sans leading-relaxed">{service.summary}</p>
+                </Link>
+              );
+            })}
           </div>
           <div className="text-center mt-8">
             <Link to="/services">
@@ -242,8 +234,8 @@ export default function Home() {
 
 
 
-      {/* ═══════ LATEST ARTICLES (brand-light bg) ═══════ */}
-      <section className="py-12 bg-brand-light">
+      {/* ═══════ LATEST ARTICLES (brand wash bg, matches Social Events) ═══════ */}
+      <section className="py-12 bg-brand/5">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-serif font-bold text-text-heading">Latest Articles</h2>
@@ -262,27 +254,34 @@ export default function Home() {
               {Array.from({ length: totalArticlePages }).map((_, pageIdx) => (
                 <div key={pageIdx} className="w-full flex-shrink-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => (
-                      <div key={idx} className="bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row">
-                        <div className="w-full sm:w-40 md:w-48 h-40 sm:h-auto flex-shrink-0">
-                          <img src={article.image ?? raviConference} alt={article.title} className="w-full h-full object-cover" />
-                        </div>
-                        <div className="p-5 flex flex-col justify-center">
-                          <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
-                          <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{article.description}</p>
-                          <p className="text-[10px] text-text-light font-sans mb-2">{article.source} · {article.date}</p>
-                          {article.type === 'research' ? (
-                            <a href={article.original_url ?? '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
+                    {allArticles.slice(pageIdx * articlesPerPage, pageIdx * articlesPerPage + articlesPerPage).map((article, idx) => {
+                      const cardInner = (
+                        <>
+                          <div className="w-full sm:w-44 md:w-48 h-40 sm:h-full flex-shrink-0">
+                            <img src={article.image || raviConference} alt={article.image_alt || article.title} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="p-5 flex flex-col justify-center">
+                            <h3 className="text-sm font-serif font-bold text-text-heading mb-1.5 line-clamp-2">{article.title}</h3>
+                            <p className="text-xs text-text-body font-sans leading-relaxed line-clamp-2 mb-2">{article.description}</p>
+                            <p className="text-[10px] text-text-light font-sans mb-2">{article.source} · {article.date}</p>
+                            <span className="text-xs text-accent font-sans font-medium group-hover:underline inline-flex items-center">
                               Read More <ArrowRight className="ml-1 w-3 h-3" />
-                            </a>
-                          ) : (
-                            <Link to={`/articles/${article.slug}`} className="text-xs text-accent font-sans font-medium hover:underline inline-flex items-center">
-                              Read More <ArrowRight className="ml-1 w-3 h-3" />
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                            </span>
+                          </div>
+                        </>
+                      );
+                      const cardClass = "group bg-white rounded-xl overflow-hidden shadow-soft hover:shadow-card transition-shadow flex flex-col sm:flex-row sm:h-44";
+                      const link = articleLink(article);
+                      return link.external ? (
+                        <a key={idx} href={link.href} target="_blank" rel="noopener noreferrer" className={cardClass}>
+                          {cardInner}
+                        </a>
+                      ) : (
+                        <Link key={idx} to={link.href} className={cardClass}>
+                          {cardInner}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -328,7 +327,7 @@ export default function Home() {
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
               <Camera className="w-5 h-5 text-accent" />
-              <h2 className="text-2xl font-serif font-bold text-text-heading">Social Events</h2>
+              <h2 className="text-2xl font-serif font-bold text-accent">Social Events</h2>
             </div>
             <Link to="/gallery" className="text-sm text-accent font-sans font-medium hover:underline inline-flex items-center">
               View Gallery <ArrowRight className="ml-1 w-4 h-4" />
@@ -336,12 +335,12 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {visiblePhotos.map((photo, i) => (
-              <div key={`${galleryOffset}-${i}`} className="aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500 relative group" style={{ animationDelay: `${i * 80}ms` }}>
-                <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <Link key={`${galleryOffset}-${i}`} to={{ pathname: '/gallery', hash: `#event-${photo.eventId}` }} className="block aspect-[4/3] rounded-xl overflow-hidden shadow-soft animate-in fade-in slide-in-from-right-4 duration-500 relative group" style={{ animationDelay: `${i * 80}ms` }}>
+                <img src={photo.src} alt={photo.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-3 pt-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <p className="text-white text-xs font-sans truncate">{photo.caption}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
           {/* Dots */}
@@ -356,43 +355,8 @@ export default function Home() {
       </section>
       )}
 
-      {/* ═══════ TESTIMONIALS (brand gradient wash) ═══════ */}
-      {testimonials.length > 0 && (
-      <section className="py-14" style={{ background: 'linear-gradient(135deg, #FDF9FD 0%, #F8EEF8 50%, #FDF9FD 100%)' }}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="text-5xl font-serif text-accent/60 leading-none">"</span>
-            
-            <div className="overflow-hidden relative min-h-[100px] mt-2">
-              {testimonials.map((t, index) => (
-                <div key={index} className={`transition-all duration-500 ${testimonialIndex === index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute inset-0'}`}>
-                  <p className="text-lg md:text-xl font-serif italic text-text-heading leading-relaxed mb-4">
-                    {t.quote}
-                  </p>
-                  <p className="text-sm text-text-body font-sans">— {t.author}{t.location ? `, ${t.location}` : ''}</p>
-                </div>
-              ))}
-            </div>
-
-            <span className="text-5xl font-serif text-accent/60 leading-none">"</span>
-            
-            <div className="flex items-center justify-center gap-4 mt-4">
-              <button onClick={prevTestimonial} aria-label="Previous testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <div className="flex gap-2">
-                {testimonials.map((_, index) => (
-                  <button key={index} onClick={() => setTestimonialIndex(index)} aria-label={`Go to testimonial ${index + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${testimonialIndex === index ? 'bg-accent w-5' : 'bg-accent/30 hover:bg-accent/50'}`} />
-                ))}
-              </div>
-              <button onClick={nextTestimonial} aria-label="Next testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-      )}
+      {/* ═══════ REVIEWS (Google + patient, brand gradient wash) ═══════ */}
+      <ReviewsSection />
 
       {/* ═══════ WELLNESS CHECK-IN CTA (white bg) ═══════ */}
       <section className="py-12 bg-white">
@@ -408,7 +372,7 @@ export default function Home() {
                   Take a quick 2-question GAD-2 anxiety screening. It's free, confidential, and takes less than a minute.
                 </p>
               </div>
-              <Link to="/selfhelp" className="flex-shrink-0">
+              <Link to="/selfhelp/gad-2" className="flex-shrink-0">
                 <Button className="px-6">
                   Start Check-in <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
@@ -417,6 +381,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ═══════ COMMUNITY: FACEBOOK + COLLABORATORS ═══════ */}
+      <CommunitySection />
     </>
   );
 }

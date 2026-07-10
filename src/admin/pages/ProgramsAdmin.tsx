@@ -68,6 +68,8 @@ export function ProgramsAdmin() {
           <TextArea label="Summary" value={e.summary || ''} onChange={(v) => set({ summary: v })} />
           <TextField label="Sort order" type="number" value={String(e.sort_order ?? 0)} onChange={(v) => set({ sort_order: parseInt(v || '0', 10) })} />
           <ImageField label="Image" value={e.image || null} folder="programs" onChange={(url) => set({ image: url })} />
+          <TextField label="Image alt text" value={e.image_alt || ''} onChange={(v) => set({ image_alt: v })} placeholder="Describe the image (accessibility & SEO)" />
+          <TextField label="Image caption" value={e.image_caption || ''} onChange={(v) => set({ image_caption: v })} placeholder="Optional caption shown under the image" />
           <div>
             <label className="block text-sm font-sans font-medium text-text-heading mb-1">Body</label>
             <RichTextEditor value={e.body || ''} onChange={(html) => set({ body: html })} />

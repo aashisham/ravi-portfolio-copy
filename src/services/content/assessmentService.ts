@@ -9,8 +9,10 @@ import { supabase, isSupabaseConfigured } from '../../lib/supabaseClient';
 
 export interface AssessmentSubmission {
   tool_slug: string;
-  email: string;
+  /** Optional — only collected if the user wants the result emailed. */
+  email?: string;
   age: number | null;
+  gender: string | null;
   answers: Record<string, number | null>;
   score: number;
   risk_level: string;
