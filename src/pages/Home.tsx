@@ -6,12 +6,13 @@ import { getFeaturedArticles } from '../services/content/articlesService';
 import { getVideos } from '../services/content/videosService';
 import { getFeaturedPhotos } from '../services/content/eventsService';
 import { getFeaturedServices } from '../services/content/servicesService';
-import { getTestimonials, getMoodOptions } from '../services/content/miscContentService';
+import { getMoodOptions } from '../services/content/miscContentService';
 import { serviceIcon, serviceTint } from '../lib/servicePresentation';
 import { articleLink } from '../lib/articleLink';
 import { Seo, physicianJsonLd } from '../components/Seo';
 import { CommunitySection } from '../components/CommunitySection';
-import type { Article, Video, Testimonial, MoodOption, Service } from '../types/content';
+import { ReviewsSection } from '../components/ReviewsSection';
+import type { Article, Video, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
 
@@ -54,25 +55,6 @@ export default function Home() {
   }, []);
   const nextArticlePage = () => setArticlePage((p) => (p + 1) % totalArticlePages);
   const prevArticlePage = () => setArticlePage((p) => (p - 1 + totalArticlePages) % totalArticlePages);
-
-  // ─── Testimonials (auto-rotate every 5.5s) ───
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  useEffect(() => {
-    getTestimonials().then(setTestimonials);
-  }, []);
-  const nextTestimonial = useCallback(
-    () => setTestimonialIndex((p) => (testimonials.length ? (p + 1) % testimonials.length : 0)),
-    [testimonials.length]
-  );
-  const prevTestimonial = () =>
-    setTestimonialIndex((p) => (testimonials.length ? (p - 1 + testimonials.length) % testimonials.length : 0));
-
-  useEffect(() => {
-    if (testimonials.length <= 1) return;
-    const timer = setInterval(nextTestimonial, 5500);
-    return () => clearInterval(timer);
-  }, [nextTestimonial, testimonials.length]);
 
   // ─── Photo gallery: featured event photos from the backend ───
   const [galleryOffset, setGalleryOffset] = useState(0);
@@ -373,43 +355,8 @@ export default function Home() {
       </section>
       )}
 
-      {/* ═══════ TESTIMONIALS (brand gradient wash) ═══════ */}
-      {testimonials.length > 0 && (
-      <section className="py-14" style={{ background: 'linear-gradient(135deg, #FDF9FD 0%, #F8EEF8 50%, #FDF9FD 100%)' }}>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="text-5xl font-serif text-accent/60 leading-none">"</span>
-            
-            <div className="overflow-hidden relative min-h-[100px] mt-2">
-              {testimonials.map((t, index) => (
-                <div key={index} className={`transition-all duration-500 ${testimonialIndex === index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 absolute inset-0'}`}>
-                  <p className="text-lg md:text-xl font-serif italic text-text-heading leading-relaxed mb-4">
-                    {t.quote}
-                  </p>
-                  <p className="text-sm text-text-body font-sans">— {t.author}{t.location ? `, ${t.location}` : ''}</p>
-                </div>
-              ))}
-            </div>
-
-            <span className="text-5xl font-serif text-accent/60 leading-none">"</span>
-            
-            <div className="flex items-center justify-center gap-4 mt-4">
-              <button onClick={prevTestimonial} aria-label="Previous testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <div className="flex gap-2">
-                {testimonials.map((_, index) => (
-                  <button key={index} onClick={() => setTestimonialIndex(index)} aria-label={`Go to testimonial ${index + 1}`} className={`w-2 h-2 rounded-full transition-all duration-300 ${testimonialIndex === index ? 'bg-accent w-5' : 'bg-accent/30 hover:bg-accent/50'}`} />
-                ))}
-              </div>
-              <button onClick={nextTestimonial} aria-label="Next testimonial" className="w-8 h-8 rounded-full border border-accent/30 flex items-center justify-center text-accent hover:bg-accent/10 transition-colors">
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-      )}
+      {/* ═══════ REVIEWS (Google + patient, brand gradient wash) ═══════ */}
+      <ReviewsSection />
 
       {/* ═══════ WELLNESS CHECK-IN CTA (white bg) ═══════ */}
       <section className="py-12 bg-white">
