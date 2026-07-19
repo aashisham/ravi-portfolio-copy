@@ -7,6 +7,7 @@ import { sanitizeHtml } from '../lib/sanitize';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Seo } from '../components/Seo';
+import { ShareButtons } from '../components/ShareButtons';
 import type { Article, Tool, Service } from '../types/content';
 
 export default function BlogPost() {
@@ -68,6 +69,7 @@ export default function BlogPost() {
   }
 
   const author = post.author || 'Dr. Ravi Raj Timasina';
+  const shareUrl = `${window.location.origin}/blog/${post.slug}`;
   const dateLabel = post.published_at
     ? new Date(post.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
     : post.date || '';
@@ -104,11 +106,11 @@ export default function BlogPost() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 sm:px-10 lg:px-16 py-10 max-w-3xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 max-w-4xl">
         <article className="bg-white rounded-xl shadow-soft overflow-hidden">
           {post.image && (
             <figure>
-              <img src={post.image} alt={post.image_alt || post.title} className="w-full max-h-[420px] object-cover" />
+              <img src={post.image} alt={post.image_alt || post.title} className="w-full max-h-[460px] object-cover" />
               {post.image_caption && (
                 <figcaption className="px-8 pt-3 text-xs text-text-light font-sans italic text-center">{post.image_caption}</figcaption>
               )}
@@ -121,11 +123,16 @@ export default function BlogPost() {
             </h1>
 
             {/* Byline */}
-            <div className="flex flex-wrap items-center gap-3 text-xs text-text-light font-sans mb-6 pb-6 border-b border-gray-100">
-              <span className="font-medium text-text-body">{author}</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-text-light font-sans mb-4">
+              <span className="font-medium text-text-body">By {author}</span>
               {dateLabel && (<><span>·</span><span>{dateLabel}</span></>)}
               <span>·</span>
               <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {readingTimeMinutes(post.body)} min read</span>
+            </div>
+
+            {/* Share (top) */}
+            <div className="mb-8 pb-6 border-b border-gray-100">
+              <ShareButtons url={shareUrl} title={post.title} />
             </div>
 
             {/* Body */}
@@ -144,6 +151,12 @@ export default function BlogPost() {
             )}
           </div>
         </article>
+
+        {/* Share (bottom) */}
+        <div className="mt-10 pt-8 border-t border-gray-200 text-center">
+          <p className="text-sm text-text-light font-sans mb-4">Share this article</p>
+          <ShareButtons url={shareUrl} title={post.title} className="justify-center" />
+        </div>
 
         {/* Related services & tools */}
         {(relatedServices.length > 0 || relatedTools.length > 0) && (
