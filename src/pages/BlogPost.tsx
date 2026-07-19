@@ -7,6 +7,7 @@ import { sanitizeHtml } from '../lib/sanitize';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Seo } from '../components/Seo';
+import { ShareButtons } from '../components/ShareButtons';
 import type { Article, Tool, Service } from '../types/content';
 
 export default function BlogPost() {
@@ -68,6 +69,7 @@ export default function BlogPost() {
   }
 
   const author = post.author || 'Dr. Ravi Raj Timasina';
+  const shareUrl = `${window.location.origin}/blog/${post.slug}`;
   const dateLabel = post.published_at
     ? new Date(post.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
     : post.date || '';
@@ -104,11 +106,11 @@ export default function BlogPost() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 sm:px-10 lg:px-16 py-10 max-w-3xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 max-w-4xl">
         <article className="bg-white rounded-xl shadow-soft overflow-hidden">
           {post.image && (
             <figure>
-              <img src={post.image} alt={post.image_alt || post.title} className="w-full max-h-[420px] object-cover" />
+              <img src={post.image} alt={post.image_alt || post.title} className="w-full max-h-[460px] object-cover" />
               {post.image_caption && (
                 <figcaption className="px-8 pt-3 text-xs text-text-light font-sans italic text-center">{post.image_caption}</figcaption>
               )}
@@ -121,29 +123,21 @@ export default function BlogPost() {
             </h1>
 
             {/* Byline */}
-            <div className="flex flex-wrap items-center gap-3 text-xs text-text-light font-sans mb-6 pb-6 border-b border-gray-100">
-              <span className="font-medium text-text-body">{author}</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-text-light font-sans mb-4">
+              <span className="font-medium text-text-body">By {author}</span>
               {dateLabel && (<><span>·</span><span>{dateLabel}</span></>)}
               <span>·</span>
               <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {readingTimeMinutes(post.body)} min read</span>
             </div>
 
+            {/* Share (top) */}
+            <div className="mb-8 pb-6 border-b border-gray-100">
+              <ShareButtons url={shareUrl} title={post.title} />
+            </div>
+
             {/* Body */}
             <div
-              className="article-body prose prose-sm max-w-none
-                font-sans text-text-body leading-relaxed
-                [&_h1]:text-xl [&_h1]:font-serif [&_h1]:font-bold [&_h1]:text-text-heading [&_h1]:mt-8 [&_h1]:mb-4
-                [&_h2]:text-lg [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-text-heading [&_h2]:mt-6 [&_h2]:mb-3
-                [&_h3]:text-base [&_h3]:font-serif [&_h3]:font-semibold [&_h3]:text-text-heading [&_h3]:mt-5 [&_h3]:mb-2
-                [&_p]:mb-4 [&_p]:text-sm [&_p]:leading-relaxed
-                [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2
-                [&_img]:rounded-lg [&_img]:my-6 [&_img]:w-full
-                [&_figure]:my-6
-                [&_blockquote]:border-l-4 [&_blockquote]:border-accent/30 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-text-light [&_blockquote]:my-6
-                [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-4 [&_ul]:space-y-1
-                [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-4 [&_ol]:space-y-1
-                [&_li]:text-sm
-              "
+              className="article-body"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.body ?? '') }}
             />
 
@@ -157,6 +151,12 @@ export default function BlogPost() {
             )}
           </div>
         </article>
+
+        {/* Share (bottom) */}
+        <div className="mt-10 pt-8 border-t border-gray-200 text-center">
+          <p className="text-sm text-text-light font-sans mb-4">Share this article</p>
+          <ShareButtons url={shareUrl} title={post.title} className="justify-center" />
+        </div>
 
         {/* Related services & tools */}
         {(relatedServices.length > 0 || relatedTools.length > 0) && (

@@ -12,3 +12,86 @@
     @apply font-serif font-semibold tracking-tight text-text-heading;
   }
 }
+
+@layer components {
+  /**
+   * Rich-text body (blog posts, service & program content) — the single
+   * source of truth for admin-authored HTML rendered via
+   * dangerouslySetInnerHTML. Spacing is proportional (em-based) so the gap
+   * between paragraphs stays in rhythm with the line height instead of
+   * ballooning when an author puts each short line on its own line.
+   */
+  .article-body {
+    @apply font-sans text-text-body;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  /**
+   * Tight, proportional paragraph rhythm. The editor makes every Enter a
+   * new <p>, so short "list-like" lines must not sit a full block apart:
+   * visible gap ≈ 18px here vs ≈ 25px with a stock 1em margin.
+   */
+  .article-body p {
+    margin-bottom: 0.5em;
+  }
+  .article-body p:last-child {
+    margin-bottom: 0;
+  }
+  /* Blank paragraphs the editor emits (double Enter) shouldn't add a gap —
+     covers both <p></p> and <p><br></p>. */
+  .article-body p:empty {
+    display: none;
+  }
+  .article-body p:has(> br:only-child) {
+    display: none;
+  }
+
+  .article-body h1,
+  .article-body h2,
+  .article-body h3 {
+    @apply font-serif font-bold text-text-heading;
+  }
+  .article-body h1 { font-size: 1.375rem; margin: 1.6em 0 0.5em; }
+  .article-body h2 { font-size: 1.185rem; margin: 1.5em 0 0.45em; }
+  .article-body h3 { font-size: 1.05rem; margin: 1.3em 0 0.4em; @apply font-semibold; }
+  .article-body h1:first-child,
+  .article-body h2:first-child,
+  .article-body h3:first-child { margin-top: 0; }
+
+  .article-body a {
+    @apply text-accent underline underline-offset-2;
+  }
+
+  .article-body ul,
+  .article-body ol {
+    margin: 0.75em 0 1em;
+    padding-left: 1.35rem;
+  }
+  .article-body ul { list-style-type: disc; }
+  .article-body ol { list-style-type: decimal; }
+  .article-body li { margin-bottom: 0.3em; }
+  .article-body li:last-child { margin-bottom: 0; }
+
+  .article-body blockquote {
+    @apply border-l-4 border-accent/30 pl-4 italic text-text-light;
+    margin: 1.25em 0;
+  }
+
+  .article-body img {
+    @apply rounded-lg;
+    width: 100%;
+    margin: 1.5em 0;
+  }
+  .article-body figure { margin: 1.5em 0; }
+  .article-body figcaption {
+    @apply text-xs text-text-light italic text-center;
+    margin-top: 0.5em;
+  }
+
+  .article-body table { width: 100%; margin: 1.5em 0; }
+  .article-body th { @apply bg-cream px-3 py-2 text-left font-semibold; }
+  .article-body td { @apply px-3 py-2 border-b border-gray-100; }
+
+  .article-body hr { @apply border-gray-200; margin: 2em 0; }
+}
