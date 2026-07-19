@@ -130,20 +130,7 @@ export default function BlogPost() {
 
             {/* Body */}
             <div
-              className="article-body prose prose-sm max-w-none
-                font-sans text-text-body leading-relaxed
-                [&_h1]:text-xl [&_h1]:font-serif [&_h1]:font-bold [&_h1]:text-text-heading [&_h1]:mt-8 [&_h1]:mb-4
-                [&_h2]:text-lg [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-text-heading [&_h2]:mt-6 [&_h2]:mb-3
-                [&_h3]:text-base [&_h3]:font-serif [&_h3]:font-semibold [&_h3]:text-text-heading [&_h3]:mt-5 [&_h3]:mb-2
-                [&_p]:mb-4 [&_p]:text-sm [&_p]:leading-relaxed
-                [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2
-                [&_img]:rounded-lg [&_img]:my-6 [&_img]:w-full
-                [&_figure]:my-6
-                [&_blockquote]:border-l-4 [&_blockquote]:border-accent/30 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-text-light [&_blockquote]:my-6
-                [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-4 [&_ul]:space-y-1
-                [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-4 [&_ol]:space-y-1
-                [&_li]:text-sm
-              "
+              className="article-body"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.body ?? '') }}
             />
 

@@ -81,11 +81,7 @@ export default function ProgramDetail() {
         )}
         {program.body && (
           <div
-            className="article-body prose prose-sm max-w-none font-sans text-text-body leading-relaxed
-              [&_h2]:text-lg [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-text-heading [&_h2]:mt-6 [&_h2]:mb-3
-              [&_p]:mb-4 [&_p]:text-base [&_p]:leading-relaxed
-              [&_a]:text-accent [&_a]:underline
-              [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-4 [&_ul]:space-y-1"
+            className="article-body"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(program.body) }}
           />
         )}
