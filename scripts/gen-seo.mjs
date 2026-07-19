@@ -23,7 +23,7 @@ function resolveSiteUrl() {
       .find((l) => l.trim().startsWith('VITE_SITE_URL='));
     if (line) return line.split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '');
   }
-  return 'https://drraviraj.com';
+  return 'https://drraviraj.com.np';
 }
 
 const SITE_URL = resolveSiteUrl().replace(/\/$/, ''); // no trailing slash
