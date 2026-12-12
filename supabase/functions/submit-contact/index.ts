@@ -50,18 +50,24 @@ async function verifyTurnstile(token: string): Promise<boolean> {
   return Boolean(data.success);
 }
 
+// Submissions are untrusted user input — escape before putting them in HTML.
+const esc = (s: string | undefined) =>
+  (s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!)
+  );
+
 async function emailClinic(p: Payload) {
   if (!RESEND_API_KEY || !CLINIC_EMAIL) return;
   const html = `
     <div style="font-family: sans-serif; color:#2d2d2d;">
       <h3>New contact submission</h3>
       <ul>
-        <li><strong>Name:</strong> ${p.name ?? ''}</li>
-        <li><strong>Email:</strong> ${p.email ?? ''}</li>
-        <li><strong>Phone:</strong> ${p.phone ?? ''}</li>
-        <li><strong>Subject:</strong> ${p.subject ?? ''}</li>
+        <li><strong>Name:</strong> ${esc(p.name)}</li>
+        <li><strong>Email:</strong> ${esc(p.email) || '—'}</li>
+        <li><strong>Phone:</strong> ${esc(p.phone)}</li>
+        <li><strong>Subject:</strong> ${esc(p.subject)}</li>
       </ul>
-      <p style="white-space:pre-wrap;border-left:3px solid #ddd;padding-left:12px;">${p.message ?? ''}</p>
+      <p style="white-space:pre-wrap;border-left:3px solid #ddd;padding-left:12px;">${esc(p.message)}</p>
     </div>`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -69,7 +75,7 @@ async function emailClinic(p: Payload) {
     body: JSON.stringify({
       from: FROM_EMAIL,
       to: CLINIC_EMAIL,
-      reply_to: p.email,
+      ...(p.email ? { reply_to: p.email } : {}),
       subject: `New enquiry: ${p.subject || 'General'} — ${p.name || ''}`,
       html,
     }),
@@ -83,7 +89,8 @@ Deno.serve(async (req: Request) => {
   try {
     const p = (await req.json()) as Payload;
 
-    if (!p.name || !p.email || !p.message) {
+    // Email OR phone is enough: Deep TMS requests (/deeptms) are phone/WhatsApp-first.
+    if (!p.name || !p.message || (!p.email && !p.phone)) {
       return json({ error: 'Missing required fields' }, 400);
     }
 

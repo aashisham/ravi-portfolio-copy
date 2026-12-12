@@ -95,3 +95,9 @@
 
   .article-body hr { @apply border-gray-200; margin: 2em 0; }
 }
+
+/* Deep TMS step sequences: per-step countdown bar */
+@keyframes tms-timer {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}

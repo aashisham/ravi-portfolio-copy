@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { getServices } from '../services/content/servicesService';
 import { serviceIcon, serviceTint } from '../lib/servicePresentation';
 import { Seo } from '../components/Seo';
+import { DeepTmsBanner } from '../components/deeptms/DeepTmsBanner';
 import type { Service } from '../types/content';
 
 export default function Services() {
@@ -34,6 +35,7 @@ export default function Services() {
       </section>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <DeepTmsBanner className="mb-10" />
         {loading && (
           <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-accent animate-spin" /></div>
         )}

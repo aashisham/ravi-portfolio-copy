@@ -12,6 +12,7 @@ import { articleLink } from '../lib/articleLink';
 import { Seo, physicianJsonLd } from '../components/Seo';
 import { CommunitySection } from '../components/CommunitySection';
 import { ReviewsSection } from '../components/ReviewsSection';
+import { DeepTmsBanner } from '../components/deeptms/DeepTmsBanner';
 import type { Article, Video, MoodOption, Service } from '../types/content';
 import raviPortrait from '../assets/ravi_potrait.jpg';
 import raviConference from '../assets/ravi_conference.jpg';
@@ -229,6 +230,9 @@ export default function Home() {
               </Button>
             </Link>
           </div>
+
+          {/* Deep TMS feature */}
+          <DeepTmsBanner className="mt-12" />
         </div>
       </section>
 
