@@ -13,6 +13,38 @@ export type StepArt = (ctx: CanvasRenderingContext2D, w: number, h: number, step
 export const ART_BG = '#0F2229';
 export const ART_BORDER = '#223B45';
 
+/** Below this canvas width (phones) drawings switch to their compact layout. */
+const NARROW = 560;
+
+/**
+ * Draws `text` within `maxW` (respecting the current textAlign/fillStyle):
+ * first shrinks the font from `size` down to `min`, then word-wraps. Wrapped
+ * lines grow upward from `y` (dir 'up', for bottom captions) or downward
+ * (dir 'down', for top captions). On wide canvases the text simply fits at
+ * `size`, so the desktop drawing is unchanged.
+ */
+function fitText(
+  ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number,
+  { size = 13, min = 10, weight = 600, dir = 'up' }: { size?: number; min?: number; weight?: number; dir?: 'up' | 'down' } = {},
+) {
+  let s = size;
+  const setFont = () => { ctx.font = `${weight} ${s}px Inter, sans-serif`; };
+  setFont();
+  while (s > min && ctx.measureText(text).width > maxW) { s -= 0.5; setFont(); }
+  if (ctx.measureText(text).width <= maxW) { ctx.fillText(text, x, y); return; }
+
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word; } else { line = next; }
+  }
+  if (line) lines.push(line);
+  const lh = s * 1.25;
+  const startY = dir === 'up' ? y - (lines.length - 1) * lh : y;
+  lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lh));
+}
+
 /* ─── Hero: H-Coil magnetic pulse & penetration visualizer ─── */
 export interface HeroPulse { born: number; duration: number; deep: boolean }
 
@@ -29,9 +61,11 @@ export function drawHero(
   ctx: CanvasRenderingContext2D, w: number, h: number, now: number,
   deepMode: boolean, pulses: HeroPulse[], reduced: boolean,
 ) {
-  const cx = w * 0.52;
+  const narrow = w < NARROW;
+  // Narrow: shift right and widen a little so the depth scale has room on the left.
+  const cx = narrow ? w * 0.56 : w * 0.52;
   const topCorticalY = h * 0.24;
-  const brainRx = Math.min(w * 0.3, 215);
+  const brainRx = narrow ? w * 0.33 : Math.min(w * 0.3, 215);
   const brainRy = h * 0.34;
   const brainCy = topCorticalY + brainRy;
 
@@ -46,15 +80,15 @@ export function drawHero(
   ctx.strokeStyle = '#223B45';
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
-  ctx.font = '500 13px Inter, sans-serif';
+  ctx.font = narrow ? '500 11px Inter, sans-serif' : '500 13px Inter, sans-serif';
   ctx.fillStyle = '#B8C9CE';
   ctx.textAlign = 'left';
   depths.forEach((d) => {
     ctx.beginPath();
-    ctx.moveTo(76, d.y);
-    ctx.lineTo(w - 28, d.y);
+    ctx.moveTo(narrow ? 50 : 76, d.y);
+    ctx.lineTo(w - (narrow ? 12 : 28), d.y);
     ctx.stroke();
-    ctx.fillText(d.cm, 18, d.y + 4);
+    ctx.fillText(d.cm, narrow ? 10 : 18, d.y + 4);
   });
   ctx.restore();
 
@@ -184,18 +218,27 @@ export function drawHero(
     ctx.fill();
 
     if (node.label) {
-      ctx.font = '600 13px Inter, sans-serif';
       ctx.fillStyle = nodeActive ? '#F8FAFC' : '#94A3B8';
-      ctx.textAlign = 'center';
-      ctx.fillText(node.label, nx, ny + (idx === 2 ? 20 : -12));
+      if (idx === 2) {
+        ctx.textAlign = 'center';
+        fitText(ctx, node.label, nx, ny + 20, brainRx * 1.9, { dir: 'down' });
+      } else if (narrow) {
+        // Left/right DLPFC nodes sit close together: push labels outward so they don't collide.
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = idx === 0 ? 'right' : 'left';
+        ctx.fillText(node.label, nx + (idx === 0 ? 6 : -6), ny - 12);
+      } else {
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.label, nx, ny - 12);
+      }
     }
   });
 
   if (!deepMode) {
-    ctx.font = '600 13px Inter, sans-serif';
     ctx.fillStyle = '#E2E8F0';
     ctx.textAlign = 'center';
-    ctx.fillText('Superficial focal zone (1.5 cm)', cx, topCorticalY + brainRy * 0.44);
+    fitText(ctx, 'Superficial focal zone (1.5 cm)', cx, topCorticalY + brainRy * 0.44, brainRx * 1.8, { dir: 'down' });
   }
   ctx.restore();
 }
@@ -320,7 +363,7 @@ export const drawProcessStage: StepArt = (ctx, w, h, stage, localT, reduced) => 
       '1.5 Tesla magnetic pulses pass cleanly through skull bone',
       'Induced micro-currents depolarize deep target neurons (4.5 cm)',
     ];
-    ctx.fillText(captions[stage], cx, h - 22);
+    fitText(ctx, captions[stage], cx, h - 22, w - 24);
     ctx.restore();
     return;
   }
@@ -350,7 +393,8 @@ export const drawProcessStage: StepArt = (ctx, w, h, stage, localT, reduced) => 
     const branches = 3 + idx * 2;
     for (let b = 0; b < branches; b++) {
       const angle = (b / branches) * Math.PI * 2 + idx * 0.3;
-      const len = (22 + idx * 9) * strength;
+      // Clusters sit closer together on narrow canvases, so shrink their reach there.
+      const len = (22 + idx * 9) * strength * Math.max(0.6, Math.min(1, w / NARROW));
       const tx = x + Math.cos(angle) * len;
       const ty = midY + Math.sin(angle) * len;
 
@@ -391,7 +435,7 @@ export const drawProcessStage: StepArt = (ctx, w, h, stage, localT, reduced) => 
   ctx.font = '600 13px Inter, sans-serif';
   ctx.fillStyle = '#B8C9CE';
   ctx.textAlign = 'center';
-  ctx.fillText('Progressive dendritic strengthening and restored network connectivity across sessions', cx, 34);
+  fitText(ctx, 'Progressive dendritic strengthening and restored network connectivity across sessions', cx, 34, w - 24, { dir: 'down' });
   ctx.restore();
 };
 
@@ -413,7 +457,9 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
 
   if (phase === 0) {
     // Before: metal-free head check, glasses/jewellery cleared, earplugs ready
-    const headR = Math.min(w * 0.16, 62);
+    const narrow = w < NARROW;
+    const headR = narrow ? w * 0.13 : Math.min(w * 0.16, 62);
+    const badgeR = narrow ? 23 : 28;
     const scanProgress = Math.min(1, localT * 1.45);
 
     // Head & shoulders silhouette
@@ -440,12 +486,14 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    const leftX = Math.max(78, cx - headR - 86);
-    const rightX = Math.min(w - 78, cx + headR + 86);
+    // Narrow: badges hug the head instead of clamping onto it.
+    const leftX = narrow ? cx - headR - badgeR - 14 : Math.max(78, cx - headR - 86);
+    const rightX = narrow ? cx + headR + badgeR + 14 : Math.min(w - 78, cx + headR + 86);
+    const badgeLabelW = badgeR * 2 + 34;
 
     // Left node: metal-free badge
     ctx.beginPath();
-    ctx.arc(leftX, cy - 18, 28, 0, Math.PI * 2);
+    ctx.arc(leftX, cy - 18, badgeR, 0, Math.PI * 2);
     ctx.fillStyle = '#152E38';
     ctx.fill();
     ctx.strokeStyle = '#FBBF24';
@@ -466,14 +514,13 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    ctx.font = '600 13px Inter, sans-serif';
     ctx.fillStyle = '#E2EFEF';
     ctx.textAlign = 'center';
-    ctx.fillText('Metal-free', leftX, cy + 28);
+    fitText(ctx, 'Metal-free', leftX, cy + 28, badgeLabelW, { dir: 'down' });
 
     // Right node: 15 min arrival clock
     ctx.beginPath();
-    ctx.arc(rightX, cy - 18, 28, 0, Math.PI * 2);
+    ctx.arc(rightX, cy - 18, badgeR, 0, Math.PI * 2);
     ctx.fillStyle = '#152E38';
     ctx.fill();
     ctx.strokeStyle = '#2DD4BF';
@@ -490,10 +537,10 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
     ctx.stroke();
 
     ctx.fillStyle = '#E2EFEF';
-    ctx.fillText('15 min early', rightX, cy + 28);
+    fitText(ctx, '15 min early', rightX, cy + 28, badgeLabelW, { dir: 'down' });
 
     ctx.fillStyle = '#B8C9CE';
-    ctx.fillText('Glasses, hairpins, and electronics removed; earplugs ready', cx, h - 22);
+    fitText(ctx, 'Glasses, hairpins, and electronics removed; earplugs ready', cx, h - 22, w - 24);
   } else if (phase === 1) {
     // During: awake in cushioned chair, H-Coil helmet, rhythmic tapping waves, 20-min timer
     const headR = Math.min(w * 0.15, 58);
@@ -548,10 +595,10 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
     ctx.font = '600 13px Inter, sans-serif';
     ctx.fillStyle = '#FBBF24';
     ctx.textAlign = 'center';
-    ctx.fillText(`Awake outpatient session: ${elapsedMins} / 20 min`, cx, 36);
+    fitText(ctx, `Awake outpatient session: ${elapsedMins} / 20 min`, cx, 36, w - 24, { dir: 'down' });
 
     ctx.fillStyle = '#B8C9CE';
-    ctx.fillText('No anesthesia; rhythmic scalp tapping with clinician nearby', cx, h - 22);
+    fitText(ctx, 'No anesthesia; rhythmic scalp tapping with clinician nearby', cx, h - 22, w - 24);
   } else {
     // After: zero downtime & 20–30 session progress curve
     const padX = Math.max(54, w * 0.14);
@@ -606,10 +653,10 @@ export const drawCarePhase: StepArt = (ctx, w, h, phase, localT, reduced) => {
     ctx.font = '600 13px Inter, sans-serif';
     ctx.fillStyle = '#5EEAD4';
     ctx.textAlign = 'center';
-    ctx.fillText('0 min recovery downtime: drive, work, or study immediately', cx, 36);
+    fitText(ctx, '0 min recovery downtime: drive, work, or study immediately', cx, 36, w - 24, { dir: 'down' });
 
     ctx.fillStyle = '#B8C9CE';
-    ctx.fillText('Track daily mood, sleep, and focus across your Pokhara course', cx, h - 22);
+    fitText(ctx, 'Track daily mood, sleep, and focus across your Pokhara course', cx, h - 22, w - 24);
   }
 
   ctx.restore();
