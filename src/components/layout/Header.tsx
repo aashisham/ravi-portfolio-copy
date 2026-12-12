@@ -17,6 +17,10 @@ export function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // On the Deep TMS page, "Book a Consultation" jumps to that page's own
+  // booking form (DeepTms scrolls to the hash) instead of the general contact page.
+  const bookingTarget = location.pathname === '/deeptms' ? '/deeptms#consultation' : '/contact';
+
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
@@ -24,7 +28,8 @@ export function Header() {
     { name: 'Blogs & Research', path: '/research' },
     { name: 'Gallery', path: '/gallery' },
     { name: 'Toolkit', path: '/selfhelp' },
-    { name: 'Contact', path: '/contact' },
+    { name: 'Deep TMS', path: '/deeptms' },
+    // "Contact" omitted: the "Book a Consultation" button already links to /contact.
   ];
 
   return (
@@ -44,7 +49,7 @@ export function Header() {
                 <img src="/favicon.svg" alt="Logo" className="w-5 h-5" />
              </div>
              <div>
-                <span className="text-xl md:text-2xl font-header font-semibold text-brand tracking-tight block leading-tight">
+                <span className="text-xl md:text-2xl font-header font-semibold text-brand tracking-tight block leading-tight whitespace-nowrap">
                   Dr. Ravi Raj Timasina
                 </span>
                 <span className="text-xs text-text-light uppercase tracking-widest hidden sm:block font-header">
@@ -54,13 +59,13 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-8">
+          <nav className="hidden xl:flex items-center space-x-5 2xl:space-x-8">
             {navLinks.map((link) => (
               <Link 
                 key={link.name} 
                 to={link.path} 
                 className={clsx(
-                  "text-sm font-header font-medium transition-colors relative group",
+                  "text-sm font-header font-medium transition-colors relative group whitespace-nowrap",
                   location.pathname === link.path 
                     ? 'text-accent' 
                     : 'text-text-body hover:text-accent'
@@ -73,8 +78,8 @@ export function Header() {
                 )}></span>
               </Link>
             ))}
-            <Link to="/contact">
-              <Button variant="outline" className="text-sm px-5 py-2">
+            <Link to={bookingTarget}>
+              <Button variant="outline" className="text-sm px-5 py-2 whitespace-nowrap">
                 Book a Consultation
               </Button>
             </Link>
@@ -82,7 +87,7 @@ export function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 text-text-heading hover:text-accent transition-colors"
+            className="xl:hidden p-2 text-text-heading hover:text-accent transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -92,7 +97,7 @@ export function Header() {
 
       {/* Mobile Nav */}
       {isMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-gray-100 absolute w-full left-0 shadow-card animate-in slide-in-from-top-4 fade-in duration-200">
+        <div className="xl:hidden bg-white border-b border-gray-100 absolute w-full left-0 shadow-card animate-in slide-in-from-top-4 fade-in duration-200">
           <div className="container mx-auto px-4 py-4 flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
@@ -107,7 +112,7 @@ export function Header() {
                 {link.name}
               </Link>
             ))}
-            <Link to="/contact" onClick={() => setIsMenuOpen(false)}>
+            <Link to={bookingTarget} onClick={() => setIsMenuOpen(false)}>
               <Button fullWidth variant="outline" className="text-sm">
                 Book a Consultation
               </Button>

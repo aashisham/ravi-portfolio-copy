@@ -34,6 +34,7 @@ const ROUTES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/about', changefreq: 'monthly', priority: '0.8' },
   { path: '/services', changefreq: 'monthly', priority: '0.9' },
+  { path: '/deeptms', changefreq: 'monthly', priority: '0.9' },
   { path: '/research', changefreq: 'weekly', priority: '0.7' },
   { path: '/gallery', changefreq: 'weekly', priority: '0.6' },
   { path: '/selfhelp', changefreq: 'monthly', priority: '0.7' },

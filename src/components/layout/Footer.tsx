@@ -15,6 +15,7 @@ export function Footer() {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Services', path: '/services' },
+    { name: 'Deep TMS', path: '/deeptms' },
     { name: 'Research', path: '/research' },
     { name: 'Wellness Check-in', path: '/selfhelp' },
     { name: 'Contact', path: '/contact' },

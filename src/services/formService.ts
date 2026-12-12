@@ -15,6 +15,7 @@
 
 export interface ContactFormData {
   name: string;
+  /** Required on the main Contact form; optional for Deep TMS requests (phone-first). */
   email: string;
   phone: string;
   subject: string;
