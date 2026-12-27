@@ -41,6 +41,8 @@ In Supabase → **SQL Editor**, run the migration files in order:
 5. `supabase/migrations/0005_consent_security.sql` (assessment consent column,
    removes anonymous INSERT on contact_submissions — submissions now go
    through the submit-contact function — and adds a data-retention helper)
+6. Then every later file in `supabase/migrations/` in number order, through
+   `0020_admin_allowlist.sql` (admin allowlist — see step 4).
 
 > Prefer the CLI? `supabase link` then `supabase db push`.
 
@@ -50,8 +52,21 @@ In Supabase → **SQL Editor**, run the migration files in order:
 2. **Authentication → Sign In / Providers** (or **Settings**): **disable public
    sign-ups** — only invited users should have accounts.
 3. **Authentication → Users → Add user / Invite**: add your 3–4 admins.
+4. **Put them on the admin allowlist.** Signing in alone grants nothing — only
+   accounts in `public.admin_users` can read submissions/results or edit
+   content (enforced by RLS via `public.is_admin()`). In the SQL editor:
 
-Any signed-in user is treated as an admin. They log in at `/admin/login`.
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users
+   where email in ('editor1@example.com', 'editor2@example.com')
+   on conflict do nothing;
+   ```
+
+   To remove someone: `delete from public.admin_users where user_id = '...';`
+
+Editors log in at `/admin/login`. A signed-in account that isn't on the list
+sees a "No admin access" screen.
 
 ## 5. Deploy the Edge Functions
 
@@ -83,6 +98,9 @@ supabase secrets set \
    **Secret key**.
 2. Site key → `VITE_TURNSTILE_SITE_KEY` (in `.env` + Cloudflare Pages env).
 3. Secret key → `supabase secrets set TURNSTILE_SECRET_KEY=...`.
+
+When set, both the contact/Deep TMS forms (`submit-contact`) and the screening
+tools (`send-assessment-result`) require a valid token.
 
 If you leave these blank, the widget is hidden and the function skips
 verification — handy for local dev, but enable it before launch.
